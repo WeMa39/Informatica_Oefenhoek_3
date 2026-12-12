@@ -165,12 +165,12 @@ const THEMES = [
  {k:"grafiekopmaak", prog:"excel", name:"Grafiek opmaken"},
  {k:"voettekst", prog:"excel", name:"Voettekst en pagina-instelling"},
  {k:"ontwerp", prog:"ppt", name:"Ontwerp en achtergrond"},
- {k:"tekst", prog:"ppt", name:"WordArt, teksteffecten en tekstopmaak"},
+ {k:"tekst", prog:"ppt", name:"Tekstopmaak en teksteffecten"},
  {k:"opsomming", prog:"ppt", name:"Dia-indelingen en opsommingen"},
- {k:"objecten", prog:"ppt", name:"Afbeeldingen, vormen en tekstballonnen"},
+ {k:"objecten", prog:"ppt", name:"Vormen, afbeeldingen en groeperen"},
  {k:"animaties", prog:"ppt", name:"Animaties"},
  {k:"overgangen", prog:"ppt", name:"Dia-overgangen"},
- {k:"links", prog:"ppt", name:"Hyperlinks, indexdia en actieknoppen"},
+ {k:"links", prog:"ppt", name:"Hyperlinks, inhoudsopgave en actieknoppen"},
 ];
 /* ===================================================================== */
 
@@ -262,17 +262,18 @@ function exCard(x){
   const e=x.e, t=x.t, s=X(e.id), nm=fileName(e), v=variantOf(S.name, e.id);
   const dlName = `Opgave_${e.id}.${e.ext}`;
   const extra = (e.extra||[]).map(([l,f])=>`<a class="btn ghost small" href="opgaven/${f.replace("{v}",v)}" download>${esc(l)}</a>`).join("");
-  const basis = e.ext==="xlsx"? "bestandsnaam · tabelkoppen · kolombreedte · getalnotatie" : "bestandsnaam · ontwerp";
+  const basis = e.ext==="xlsx"? "bestandsnaam · tabelkoppen · kolombreedte · getalnotatie" : "bestandsnaam · Achtergrond.jpg doorzichtig als achtergrond op alle dia's";
+  const VV=(e.v&&e.v[v])||{}, sub=str=>String(str).replace(/\{(\w+)\}/g,(m,k)=> VV[k]!==undefined? VV[k] : m);
   return `<section class="card ex" id="excard">
     <div class="who"><div><span class="kick"><span class="pill ${t.prog}">${PROG[t.prog]}</span> ${esc(t.name)} · oefening ${e.nr}</span><h2>${esc(e.titel)}</h2></div>
       ${isDone(s)? `<span class="tag">${s.doorgang? "doorgang" : "doorgestuurd ✓"}</span>` : ""}</div>
     <div class="body" style="padding:14px 0 0">
-      <p class="must"><b>Zo moet het:</b> ${e.must}</p>
+      <p class="must"><b>Zo moet het:</b> ${sub(e.must)}</p>
       <p class="basis">Komt ook altijd terug: ${basis}</p>
       <p class="lab">1. Download jouw opgave</p>
       <div class="row"><a class="btn small" id="b-dl" href="opgaven/${e.id}-v${v}.${e.ext}" download="${esc(dlName)}">Opgave (${PROG[t.prog]})</a>${extra}</div>
       <p class="save">Open ze, en bewaar ze meteen (<b>Opslaan als</b>) in je map <b>${PROG[t.prog]} › Remediëring</b> als <code>${esc(nm)}</code></p>
-      <details class="help"><summary>Hulp nodig? Bekijk het stappenplan</summary><ol class="steps">${e.steps.map(s2=>`<li>${s2}</li>`).join("")}</ol></details>
+      <details class="help"><summary>Hulp nodig? Bekijk het stappenplan</summary><ol class="steps">${e.steps.map(s2=>`<li>${sub(s2)}</li>`).join("")}</ol></details>
       <p class="lab">2. Upload je oefening</p>
       <label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span>
         <input type="file" id="up" accept=".${e.ext}" hidden></label>
