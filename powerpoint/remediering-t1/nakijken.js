@@ -428,10 +428,12 @@ function shapeInfo(e, grp){
   const geom=at(kid(sp,"prstGeom"),"prst")||"";
   const tb=kid(e,"txBody");
   const paras = tb? kids(tb,"p").map(p=>{ const pPr=kid(p,"pPr"); const runs=kids(p,"r").map(r=>({t:all(r,"t").map(x=>x.textContent).join(""), rPr:kid(r,"rPr")}));
-    return { text: runs.map(r=>r.t).join(""), lvl:+(at(pPr,"lvl")||0), algn:at(pPr,"algn")||"", buNone:!!kid(pPr,"buNone"), buChar:at(kid(pPr,"buChar"),"char"), buAuto:!!kid(pPr,"buAutoNum"), buBlip:!!kid(pPr,"buBlip"), runs }; }) : [];
+    return { pPr, text: runs.map(r=>r.t).join(""), lvl:+(at(pPr,"lvl")||0), algn:at(pPr,"algn")||"", buNone:!!kid(pPr,"buNone"), buChar:at(kid(pPr,"buChar"),"char"), buAuto:!!kid(pPr,"buAutoNum"), buBlip:!!kid(pPr,"buBlip"), runs }; }) : [];
   return { el:e, kind:e.localName==="pic"? "pic" : e.localName==="sp"? "sp" : e.localName, id:at(cnv,"id"), name:at(cnv,"name")||"", ph: ph? (at(ph,"type")||"body") : "", phIdx: ph? at(ph,"idx") : null,
     geom, x:+at(off,"x")||0, y:+at(off,"y")||0, cx:+at(ext,"cx")||0, cy:+at(ext,"cy")||0, fill: !!(kid(sp,"solidFill")||kid(sp,"gradFill")||kid(sp,"blipFill")||kid(sp,"pattFill")) || !!kid(kid(e,"style"),"fillRef"),
-    text: paras.map(p=>p.text).join("\n").trim(), paras, bodyPr: kid(tb,"bodyPr"), hlink: kid(cnv,"hlinkClick"), isVideo: !!all(e,"videoFile").length || !!all(e,"media").length, grp };
+    text: paras.map(p=>p.text).join("\n").trim(), paras, bodyPr: kid(tb,"bodyPr"), hlink: kid(cnv,"hlinkClick"), isVideo: !!all(e,"videoFile").length || !!all(e,"media").length, grp,
+    rot: +(at(xf,"rot")||0), cust: !!kid(sp,"custGeom"), blipFill: !!kid(sp,"blipFill") || (e.localName==="pic"), bgFill: at(e,"useBgFill")==="1", spPr: sp,
+    txBox: at(kid(nv,"cNvSpPr"),"txBox")==="1" };
 }
 function slideInfo(F, path, i, all_){
   const d=xml(F[path]), r=rels(F,path), root=d.documentElement, csld=kid(root,"cSld"), tree=kid(csld,"spTree");
@@ -441,8 +443,10 @@ function slideInfo(F, path, i, all_){
   const tr = [...all(root,"transition")][0] || null;
   const trKind = tr? ([...tr.children].map(c=>c.localName)[0] || "none") : "";
   const timing = kid(root,"timing");
-  const anims = timing? all(timing,"cTn").filter(c=>at(c,"presetClass")).map(c=>({ cls:at(c,"presetClass"), id:+at(c,"presetID"), node:at(c,"nodeType"), spid: at(all(c,"spTgt")[0],"spid"),
-     scale: (()=>{ const by=all(c,"by")[0]; return by? +at(by,"x") : 0; })() })) : [];
+  const raw = timing? all(timing,"cTn").filter(c=>at(c,"presetClass") && at(c,"presetClass")!=="mediacall").map(c=>({ cls:at(c,"presetClass"), id:+at(c,"presetID"), sub:+(at(c,"presetSubtype")||0), node:at(c,"nodeType"), spid: at(all(c,"spTgt")[0],"spid"),
+     para: !!all(c,"txEl").length, filter: (all(c,"animEffect").map(a=>at(a,"filter")||"").join(" ")), rots: all(c,"animRot").length })) : [];
+  const anims=[]; for(const a of raw){ const l=anims[anims.length-1];   // tekst per alinea = één animatie
+    if(l && a.para && l.para && l.spid===a.spid && l.cls===a.cls && l.id===a.id){ l.nodes.push(a.node); continue; } anims.push({...a, nodes:[a.node]}); }
   const title = shapes.find(s=>s.ph==="title"||s.ph==="ctrTitle");
   const linkTarget = h => { if(!h) return null; const id=rid(h), act=at(h,"action")||""; const t=id? r[id] : null;
     if(t && t.ext) return {url:t.ext}; if(typeof t==="string" && /slides\/slide\d+\.xml$/.test(t)) return {slide: all_.indexOf(t)+1, action:act};
@@ -452,136 +456,193 @@ function slideInfo(F, path, i, all_){
     showMasterSp: at(root,"showMasterSp")!=="0", tr, trKind, trDur: tr? +(atL(tr,"dur")||0) || ({fast:500,med:750,slow:1000})[at(tr,"spd")||"fast"] : 0, advTm: tr? +(at(tr,"advTm")||0) : 0,
     anims, title: title? title.text : "" };
 }
-const isOfficeTheme = n => /^(office|kantoor)[\s-]*(theme|thema)?$/i.test(String(n).trim()) || !n;
 const LAYOUT = {blank:"Leeg", titleOnly:"Alleen titel", obj:"Titel en object", twoObj:"Twee inhoudsblokken", title:"Titeldia"};
 const effBg = (P, s) => s.bg || s.layoutBg || P.masterBg;
-function wordartInfo(sh){
-  const rprs = sh.paras.flatMap(p=>p.runs.map(r=>r.rPr)).filter(Boolean);
-  const isWA = rprs.some(r=>{ const ln=kid(r,"ln"); return (ln && !kid(ln,"noFill")) || !!kid(r,"gradFill") || (at(r,"cap")==="none" && at(r,"spc")==="0"); });
-  const eff=new Set();
-  for(const r of rprs){ const L=kid(r,"effectLst"); if(L) for(const c of L.children) eff.add(({outerShdw:"schaduw",innerShdw:"schaduw",prstShdw:"schaduw",glow:"gloed",reflection:"weerspiegeling",softEdge:"zachte randen"})[c.localName]||c.localName);
-    if(kid(r,"sp3d")||kid(r,"scene3d")) eff.add("3D"); }
-  const warp=kid(sh.bodyPr,"prstTxWarp"); if(warp && at(warp,"prst")!=="textNoShape") eff.add("transformeren");
-  if(kid(sh.bodyPr,"scene3d")||kid(sh.bodyPr,"sp3d")) eff.add("3D");
-  return { isWA, eff:[...eff] };
-}
-const CALLOUT = /callout|Callout|cloud/i;
+let VOORNAAM = "";
+const deg = r => (((r/60000)%360)+360)%360;
+const degOk = (r, want) => { const d=Math.abs(deg(r)-((want%360)+360)%360); return Math.min(d,360-d) < 2; };
+const runsOf = sh => sh? sh.paras.flatMap(q=>q.runs).filter(r=>r.t.trim()) : [];
+const bodyOf = s => s && s.shapes.find(x=>x.ph && x.ph!=="title" && x.ph!=="ctrTitle" && x.ph!=="dt" && x.ph!=="ftr" && x.ph!=="sldNum" && x.paras.some(q=>q.text.trim()));
+const titleOf = s => s && s.shapes.find(x=>x.ph==="title"||x.ph==="ctrTitle");
+const isB = r => at(r.rPr,"b")==="1";
+const face = r => at(kid(r.rPr,"latin"),"typeface")||"";
+const isCaps = r => at(r.rPr,"cap")==="all" || (r.t===r.t.toUpperCase() && /[A-Z]/.test(r.t));
+const shadowOf = el => { const L=kid(el,"effectLst"); return L? kids(L,"outerShdw")[0]||kids(L,"innerShdw")[0]||kids(L,"prstShdw")[0]||null : null; };
+const cm = v => (v/360000).toFixed(1).replace(".",",");
+const slideByTitle = (P, re) => P.slides.find(s=>re.test(s.title||""));
+function bgInfo(P, s){ const b=effBg(P,s), bf=b && all(b,"blipFill")[0]; if(!bf) return null; const am=all(bf,"alphaModFix")[0]; return { tr: am? Math.round(100-(+at(am,"amt"))/1000) : 0 }; }
+function basisP(P){ const miss=P.slides.filter(s=>{ const b=bgInfo(P,s); return !b || b.tr<20 || b.tr>90; }).map(s=>s.i);
+  return [item(!miss.length, "Basis · Achtergrond.jpg doorzichtig als achtergrond op alle dia's", `nog niet goed op dia ${miss.slice(0,6).join(", ")}${miss.length>6?" …":""}`, "Rechtermuisknop op een dia › Achtergrond opmaken › Opvulling met figuur › Achtergrond.jpg › Doorzichtigheid rond 70% › Op alles toepassen.", 1)]; }
+const ANAME = {entr:{1:"Verschijnen",2:"Invliegen",10:"Vervagen",16:"Splitsen",22:"Wissen",21:"Wiel",26:"Stuiteren",31:"Vergroten en omdraaien",53:"In- en uitzoomen",23:"Zoomen",4:"Vorm",6:"Vorm",8:"Vorm",13:"Vorm",42:"Zwevend"}, emph:{6:"Vergroten/verkleinen",8:"Draaien",32:"Wankelen",9:"Transparantie",35:"Knipperen"}, exit:{10:"Vervagen"}};
+const CLS = {entr:"ingangseffect", emph:"nadrukeffect", exit:"eindeffect", path:"animatiepad"};
 const P_ = {
- ONT1(P,p,V){ const s=P.slides[0], res=[themeItem(P)];
-   res.push(item(P.slides.length===p.count, `De presentatie heeft ${p.count} dia's`, `nu ${P.slides.length}`, "Voeg één nieuwe lege dia toe en zet ze vooraan."));
-   res.push(item(s.layout==="blank", "Dia 1 heeft de indeling Leeg", `dia 1 heeft de indeling ${LAYOUT[s.layout]||s.layout}`, "Nieuwe dia › Leeg, en sleep die dia naar boven."));
-   const bf=s.bg && all(s.bg,"blipFill")[0]; res.push(item(!!bf, "Dia 1 heeft een afbeelding als achtergrond", s.shapes.some(x=>x.kind==="pic")? "de afbeelding is ingevoegd als foto, niet als achtergrond" : "", "Rechtermuisknop op de dia › Achtergrond opmaken › Opvulling met figuur."));
-   const am=bf && all(bf,"alphaModFix")[0], tr=am? 100-(+at(am,"amt"))/1000 : 0;
-   res.push(item(tr>=p.alpha[0] && tr<=p.alpha[1], `De achtergrond is doorzichtig (tussen ${p.alpha[0]}% en ${p.alpha[1]}%)`, bf? `doorzichtigheid nu ${Math.round(tr)}%` : "", "Achtergrond opmaken › schuif Doorzichtigheid."));
-   const allBg = P.slides.slice(1).every(x=>x.bg && all(x.bg,"blipFill").length); res.push(item(!allBg, "De achtergrond staat enkel op dia 1", "ze staat op alle dia's", "Klik niet op Op alles toepassen. Zet de andere dia's terug (Achtergrond herstellen).", 1));
-   res.push(item(s.shapes.some(x=>norm(x.text).includes(norm(V.topic))), `Op dia 1 staat '${V.topic}'`, "", "Invoegen › Tekstvak en typ het onderwerp."));
+ ONT1(P,p,V){ const res=[], bi=P.slides.map(s=>bgInfo(P,s));
+   const miss=P.slides.filter((s,i)=>!bi[i]).map(s=>s.i);
+   res.push(item(!miss.length, "Alle dia's hebben Achtergrond.jpg als achtergrond", `nog niet op dia ${miss.join(", ")}`, "Achtergrond opmaken › Opvulling met figuur › Invoegen › Achtergrond.jpg › Op alles toepassen."));
+   const bad=bi.map((b,i)=>b && Math.abs(b.tr-V.pct)>2? i+1 : 0).filter(Boolean), f=bi.find(b=>b);
+   res.push(item(!miss.length && !bad.length, `Doorzichtigheid ${V.pct}%`, f? `nu ${bi.find((b,i)=>b&&bad.includes(i+1))?.tr ?? f.tr}%` : "", `Achtergrond opmaken › Doorzichtigheid: typ ${V.pct} › Op alles toepassen.`));
+   const pics=P.slides.filter(s=>s.shapes.some(x=>x.kind==="pic" && !x.isVideo && x.cx>=P.w*0.8)).map(s=>s.i);
+   res.push(item(!pics.length, "De poster staat niet als gewone foto op de dia's", `op dia ${pics.join(", ")} staat een grote foto`, "Verwijder de foto: een achtergrond voeg je in via Achtergrond opmaken.", 1));
    return res; },
- ONT2(P,p){ const res=[themeItem(P)]; const bad=P.slides.filter(s=>{ const b=effBg(P,s); return !(b && all(b,"gradFill").length); }).map(s=>s.i);
-   res.push(item(!bad.length, "Alle dia's hebben een achtergrond met kleurovergang", `nog niet op dia ${bad.join(", ")}`, "Achtergrond opmaken › Opvulling met kleurovergang › Op alles toepassen.")); return res; },
- ONT3(P,p){ const res=[], r=P.w/P.h; res.push(item(Math.abs(r-16/9)<0.02, "Breedbeeld (16:9)", Math.abs(r-4/3)<0.02? "nog 4:3" : "", "Ontwerpen › Diagrootte › Breedbeeld."));
-   const b=P.slides[0].bg; res.push(item(!!(b && all(b,"solidFill").length), "Dia 1 heeft een effen achtergrondkleur", "", "Achtergrond opmaken › Effen opvulling (niet Op alles toepassen)."));
-   const other=P.slides.slice(1).filter(s=>s.bg && all(s.bg,"solidFill").length).length===P.slides.length-1 && P.slides.length>1;
-   res.push(item(!other, "Die kleur staat enkel op dia 1", "ze staat op alle dia's", "Klik niet op Op alles toepassen.", 1));
-   const s3=P.slides[p.hide-1]; res.push(item(!!s3 && !s3.showMasterSp, `Dia ${p.hide}: achtergrondafbeeldingen verborgen`, "", "Achtergrond opmaken › vink Achtergrondafbeeldingen verbergen aan."));
+ ONT2(P,p){ const s=P.slides[0], res=[];
+   const r=s.shapes.find(x=>!x.ph && !x.txBox && x.geom==="rect" && x.cx>=P.w*0.95 && x.y>=P.h*0.35);
+   res.push(item(!!r, "Onderaan een rechthoek over de volle breedte", s.shapes.some(x=>!x.ph&&!x.txBox&&x.geom==="rect")? "de rechthoek is niet zo breed als de dia of staat niet onderaan" : "geen rechthoek gevonden", "Invoegen › Vormen › Rechthoek › Vormopmaak › Breedte 33,87 cm, en zet ze onderaan."));
+   const t=s.shapes.find(x=>/hunger\s*games/i.test(x.text));
+   res.push(item(!!t, "Een tekstvak met THE HUNGER GAMES", "", "Invoegen › Tekstvak en typ THE HUNGER GAMES."));
+   const vn=norm(VOORNAAM), g=s.shapes.find(x=>/gemaakt door/i.test(x.text));
+   res.push(item(!!g && !!vn && new RegExp("gemaakt door\\s*:?\\s*"+vn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(norm(g.text)), "Regel 2: Gemaakt door: jouw voornaam", g? `nu '${g.text.split("\n").pop()}'` : "", "Typ op regel 2: Gemaakt door: en je voornaam."));
+   res.push(item(!!t && t.paras.filter(q=>q.text.trim()).every(q=>q.algn==="ctr"), "De tekst is gecentreerd", "", "Selecteer de tekst › Start › Centreren."));
+   res.push(item(!!t && Math.abs(t.x+t.cx/2-P.w/2)<P.w*0.03, "Het tekstvak staat horizontaal in het midden", "", "Vormopmaak › Uitlijnen › Horizontaal centreren.", 1));
    return res; },
- TEK1(P,p,V){ return waCheck(P,p,V); }, TEK3(P,p,V){ return waCheck(P,p,V); },
- TEK2(P,p){ const s=P.slides[p.slide-1], res=[]; const t=s&&s.shapes.find(x=>x.ph==="title"), b=s&&s.shapes.find(x=>x.ph==="body"||(x.ph&&x.ph!=="title"&&x.paras.length>1));
-   if(!t) return [item(false,`Dia ${p.slide} heeft geen titel`,"","")];
-   res.push(item(t.paras.every(x=>x.algn==="ctr"), "De titel is gecentreerd", "", "Klik in de titel › Start › Centreren."));
-   const rp=t.paras.flatMap(x=>x.runs).map(r=>r.rPr);
-   res.push(item(rp.length && rp.every(r=>at(r,"b")==="1"), "De titel is vet", "", "Selecteer de titel › Vet."));
-   res.push(item(rp.length && rp.every(r=>!!(r && (kid(r,"solidFill")||kid(r,"gradFill")))), "De titel heeft een tekstkleur", "", "Selecteer de titel › Tekstkleur."));
-   res.push(item(!!b && b.paras.filter(x=>x.text).every(x=>x.algn==="ctr"), "De opsomming is gecentreerd", "", "Selecteer alle tekst van de opsomming › Centreren."));
+ ONT3(P,p){ const s=P.slides[0], res=[], sh=s.shapes;
+   const m=sh.find(x=>x.cust && !x.ph);
+   res.push(item(!!m, "Balk en tekst zijn samengevoegd (Combineren)", "", "Selecteer eerst de balk, dan met Shift het tekstvak › Vormopmaak › Vormen samenvoegen › Combineren."));
+   res.push(item(!sh.some(x=>x.txBox && /hunger\s*games/i.test(x.text)), "Er staat geen los tekstvak HUNGER GAMES meer", "", "Na Combineren is het tekstvak een deel van de vorm geworden.", 1));
+   res.push(item(!!m && m.blipFill, "De samengevoegde vorm is opgevuld met Achtergrond.jpg", "", "Vorm opmaken › Opvulling › Opvulling met figuur › Invoegen › Achtergrond.jpg."));
+   const pi=m? sh.findIndex(x=>x.kind==="pic" && x.x<m.x+m.cx && x.x+x.cx>m.x && x.y<m.y+m.cy && x.y+x.cy>m.y) : -1;
+   res.push(item(pi>=0 && pi<sh.indexOf(m), "De foto van Katniss staat achter de letters", pi>=0? "de foto ligt vóór de vorm" : "geen foto achter de vorm gevonden", "Invoegen › Afbeeldingen › Katniss.jpg › rechtermuisknop › Naar achtergrond."));
    return res; },
- OPS1(P,p,V){ const s=P.slides[p.slide-1], res=[]; const b=s&&s.shapes.find(x=>x.ph==="body"||(x.ph&&x.ph!=="title"));
-   const ps=b? b.paras.filter(x=>x.text) : []; const wrong=ps.filter(x=> (/^[a-z0-9']/.test(x.text)? x.lvl<1 : x.lvl!==0));
-   res.push(item(ps.length>=6 && !wrong.length, "Details springen in onder hun hoofdpunt", wrong.length? `nog niet goed: '${wrong[0].text}'` : "", "Klik in de regel › Start › Lijstniveau verhogen (of druk op Tab vooraan de regel). Hoofdpunten (met een hoofdletter) blijven links."));
-   const last=P.slides[P.slides.length-1];
-   res.push(item(last.layout===p.newslide, "De laatste dia heeft de indeling Titel en object", `nu ${LAYOUT[last.layout]||last.layout}`, "Start › Nieuwe dia › Titel en object."));
-   const lb=last.shapes.find(x=>x.ph && x.ph!=="title" && x.paras.some(q=>q.text));
-   res.push(item(same(last.title,p.newtitle) && !!lb && lb.paras.filter(q=>q.text).length>=2, `Laatste dia: titel '${p.newtitle}' met minstens 2 bronnen`, `titel '${last.title||"leeg"}'`, "Typ de titel en twee bronnen in het vak eronder.")); return res; },
- OPS2(P,p){ const s=P.slides[p.slide-1], res=[]; const b=s&&s.shapes.find(x=>x.ph==="body"||(x.ph&&x.ph!=="title"&&x.paras.length>1)), t=s&&s.shapes.find(x=>x.ph==="title");
-   res.push(item(!!t && same(t.text,p.title), `De titel van dia ${p.slide} is '${p.title}'`, t? `nu '${t.text}'` : "", "Klik in de titel en typ Inhoud."));
-   const ps=b? b.paras.filter(x=>x.text) : []; res.push(item(ps.length && ps.every(x=>x.buNone), "Geen opsommingstekens", "", "Selecteer de lijst › Opsommingstekens › Geen."));
-   res.push(item(ps.length && ps.every(x=>x.algn==="ctr") && !!t && t.paras.every(x=>x.algn==="ctr"), "Titel en lijst gecentreerd", "", "Selecteer titel en lijst › Centreren.")); return res; },
- OPS3(P,p){ const res=[]; const body = s => s && s.shapes.find(x=>x.ph==="body"||(x.ph&&x.ph!=="title"&&x.paras.length>1));
-   const b2=body(P.slides[p.num-1]), b3=body(P.slides[p.char-1]);
-   res.push(item(!!b2 && b2.paras.filter(x=>x.text).every(x=>x.buAuto), `Dia ${p.num}: genummerde lijst`, "", "Selecteer de lijst › Start › Nummering."));
-   res.push(item(!!b3 && b3.paras.filter(x=>x.text).every(x=>(x.buChar && x.buChar!=="•") || x.buBlip), `Dia ${p.char}: een ander opsommingsteken`, "", "Selecteer de lijst › pijltje bij Opsommingstekens › kies een ander teken."));
-   const last=P.slides[P.slides.length-1]; res.push(item(last.layout===p.newslide, "Achteraan een dia met de indeling Twee inhoudsblokken", `nu ${LAYOUT[last.layout]||last.layout}`, "Start › Nieuwe dia › Twee inhoudsblokken."));
+ TEK1(P,p,V){ const s=P.slides[0], res=[], t=s.shapes.find(x=>/hunger\s*games/i.test(x.text)); if(!t) return [item(false,"Op dia 1 staat geen titel The Hunger Games","","")];
+   const rs=runsOf(t);
+   res.push(item(rs.every(isCaps), "De titel staat in hoofdletters", "", "Lettertype-venster › Alle hoofdletters (of typ de titel in hoofdletters)."));
+   res.push(item(rs.every(isB), "De titel is vet", "", "Selecteer de titel › Vet.", 1));
+   const fc=rs.map(face); res.push(item(fc.every(f=>f && !/^\+|^(calibri|aptos)/i.test(f)), "Een ander lettertype dan het standaardlettertype", fc[0]? `nu ${fc[0]}` : "nog het standaardlettertype", "Kies bij Start een ander lettertype."));
+   const sz=rs.map(r=>+(at(r.rPr,"sz")||0)); res.push(item(sz.every(v=>Math.abs(v-V.pt*100)<=50), `Tekengrootte ${V.pt} pt`, sz[0]? `nu ${sz[0]/100} pt` : "", `Tekengrootte: typ ${V.pt}.`));
+   res.push(item(t.paras.filter(q=>q.text.trim()).every(q=>q.algn==="ctr"), "De titel is gecentreerd", "", "Start › Centreren.", 1));
+   res.push(item(Math.abs(t.x+t.cx/2-P.w/2)<P.w*0.03, "Het tekstvak staat horizontaal in het midden van de dia", "", "Vormopmaak › Uitlijnen › Horizontaal centreren."));
+   const g=s.shapes.find(x=>/gemaakt door/i.test(x.text)); const vn=norm(VOORNAAM);
+   res.push(item(!!g && !!vn && norm(g.text).includes(vn), "Je eigen voornaam staat bij Gemaakt door", g? `nu '${g.text}'` : "", "Vervang Voornaam door je eigen voornaam.", 1));
    return res; },
- OBJ1(P,p){ const s=P.slides[p.slide-1], res=[];
-   res.push(item(s.layout===p.layout, `Dia ${p.slide} heeft de indeling Alleen titel`, `nu ${LAYOUT[s.layout]||s.layout}`, "Start › Indeling › Alleen titel."));
-   const ps=s.shapes.filter(x=>x.kind==="pic"); res.push(item(ps.length===p.pics, `${p.pics} afbeeldingen op dia ${p.slide}`, `nu ${ps.length}`, "Knip ze van de dia Materiaal en plak ze hier."));
-   const bad=ps.filter(x=>Math.abs(x.cy-p.h*360000)>0.03*p.h*360000); res.push(item(ps.length && !bad.length, `Elke afbeelding is ${p.h} cm hoog`, bad.length? `${bad.length} afbeelding(en) hebben een andere hoogte (${(bad[0].cy/360000).toFixed(1).replace(".",",")} cm)` : "", "Afbeeldingsopmaak › Grootte › Hoogte."));
-   res.push(item(!P.slides.some(x=>same(x.title,"Materiaal")), "De dia Materiaal is verwijderd", "", "Rechtermuisknop op de dia › Dia verwijderen.")); return res; },
- OBJ2(P,p){ const s=P.slides[p.slide-1], res=[];
-   const cs=s.shapes.filter(x=>CALLOUT.test(x.geom)); res.push(item(cs.length>=p.callouts, `${p.callouts} tekstballonnen`, `nu ${cs.length}`, "Invoegen › Vormen › Toelichtingen."));
-   const ct=cs.filter(x=>x.text.split(/\s+/).filter(Boolean).length>=2); res.push(item(ct.length>=p.callouts, "In elke tekstballon staat een kenmerk", "", "Klik in de ballon en typ een kenmerk."));
-   const gs=s.shapes.filter(x=>x.kind==="grp"&&!x.inGroup).filter(g=>g.kids.some(k=>k.kind==="pic") && g.kids.some(k=>CALLOUT.test(k.geom)));
-   res.push(item(gs.length>=p.groups, "Elke afbeelding is gegroepeerd met haar tekstballon", `${gs.length} groep(en) gevonden`, "Selecteer afbeelding + ballon (Ctrl) › rechtermuisknop › Groeperen.")); return res; },
- OBJ3(P,p){ const s=P.slides[p.slide-1], res=[];
-   const rs=s.shapes.filter(x=>/^(rect|roundRect|snip|round)/.test(x.geom) && !x.ph && x.text); res.push(item(rs.length>=p.rects, `${p.rects} rechthoekige vormen met tekst`, `nu ${rs.length}`, "Invoegen › Vormen › Rechthoek, en typ erin."));
-   const bad=rs.filter(x=>Math.abs(x.cx-p.w*360000)>0.02*p.w*360000 || Math.abs(x.cy-p.h*360000)>0.02*p.h*360000);
-   res.push(item(rs.length && !bad.length, `Elke vorm is ${p.w} cm breed en ${p.h} cm hoog`, bad.length? `${bad.length} vorm(en) hebben een andere grootte` : "", "Vormopmaak › Grootte: typ de hoogte en de breedte."));
-   const ys=rs.map(x=>x.y); res.push(item(rs.length>=2 && Math.max(...ys)-Math.min(...ys)<36000, "De vormen staan op dezelfde hoogte", "", "Selecteer ze › Uitlijnen › Boven uitlijnen."));
-   res.push(item(rs.length && rs.every(x=>x.fill), "De vormen hebben een opvulkleur", "", "Vormopmaak › Opvulling van vorm.", 1)); return res; },
+ TEK2(P,p,V){ const s=P.slides[1], res=[], b=bodyOf(s); if(!b) return [item(false,"Op dia 2 staat geen lijst","","")];
+   const rs=runsOf(b);
+   res.push(item(rs.every(r=>/^arial$/i.test(face(r))), "Lettertype Arial", rs.length&&face(rs[0])? `nu ${face(rs[0])}` : "", "Selecteer alle onderwerpen › lettertype Arial."));
+   const sz=rs.map(r=>+(at(r.rPr,"sz")||0)); res.push(item(sz.every(v=>v===2000), "Tekengrootte 20 pt", sz.find(v=>v!==2000)? `nu ${sz.find(v=>v!==2000)/100} pt` : "", "Tekengrootte 20."));
+   res.push(item(rs.every(isB), "Vet", "", "Selecteer alles › Vet.", 1));
+   res.push(item(rs.every(isCaps), "In hoofdletters", "", "Lettertype-venster › Alle hoofdletters."));
+   const ls=b.paras.filter(q=>q.text.trim()).map(q=>{ const l=kid(q.pPr,"lnSpc"), pc=l&&kid(l,"spcPct"); return pc? +at(pc,"val") : 100000; });
+   res.push(item(ls.every(v=>Math.abs(v-V.lsv)<=5000), `Regelafstand ${V.ls}`, `nu ${String(ls[0]/100000).replace(".",",")}`, `Start › Regelafstand › Opties › Meerdere, Op: ${V.ls}.`));
+   return res; },
+ TEK3(P,p,V){ const s=slideByTitle(P,/verborgen/i)||P.slides[1], res=[], t=titleOf(s);
+   res.push(item(!!t && t.paras.filter(q=>q.text.trim()).every(q=>q.algn==="r"), "De titel is rechts uitgelijnd", "", "Klik in de titel › Start › Rechts uitlijnen."));
+   const W4=FEITEN_W.map(w=>s.shapes.find(x=>same(x.text,w))).filter(Boolean), rs=W4.flatMap(runsOf);
+   res.push(item(W4.length===4 && rs.every(isB), "De vier woorden zijn vet", W4.length<4? "niet alle vier de woorden gevonden" : "", "Selecteer de tekstvakken › Vet."));
+   res.push(item(W4.length===4 && rs.every(r=>Math.abs(+(at(r.rPr,"sz")||0)-V.pt*100)<=50), `Tekengrootte ${V.pt} pt`, "", `Tekengrootte: typ ${V.pt}.`));
+   res.push(item(W4.length===4 && W4.every(x=>rs.length && runsOf(x).every(r=>shadowOf(r.rPr)) || shadowOf(x.spPr)), "De vier woorden hebben een schaduw", "", "Vormopmaak › Teksteffecten › Schaduw."));
+   return res; },
+ OPS1(P,p){ const s=P.slides[1], res=[], t=titleOf(s), b=bodyOf(s), ps=b? b.paras.filter(q=>q.text.trim()) : [];
+   res.push(item(!!t && same(t.text,"Inhoudsopgave") && t.paras.every(q=>q.algn==="ctr"), "Titel Inhoudsopgave gecentreerd", "", "Klik in de titel › Centreren."));
+   res.push(item(ps.length && ps.every(q=>q.buNone), "Geen opsommingstekens", "", "Selecteer de lijst › Opsommingstekens › Geen."));
+   res.push(item(ps.length && ps.every(q=>q.algn==="ctr"), "De onderwerpen zijn gecentreerd", "", "Selecteer de lijst › Centreren."));
+   res.push(item(!!b && (b.cx===0 || b.cx>=P.w*0.7), "Het tekstvak is niet kleiner gemaakt", b? `het vak is nog ${cm(b.cx)} cm breed` : "", "Sleep het vak terug breed of klik op Start › Opnieuw instellen.", 1));
+   res.push(item(ps.length && ps.every(q=>(+(at(q.pPr,"marL")||0))<=36000 && at(q.pPr,"marL")!==null), "Geen inspringing meer (de tekst staat echt in het midden)", "", "Start › Alinea (pijltje) › Vóór tekst 0 cm, Speciaal (geen).", 1));
+   return res; },
+ OPS2(P,p){ const s=P.slides[2], res=[], b=bodyOf(s), ps=b? b.paras.filter(q=>q.text.trim()) : [];
+   res.push(item(s.layout==="twoObj", "Dia 3 heeft de indeling Twee inhoudsblokken", `nu ${LAYOUT[s.layout]||s.layout}`, "Start › Indeling › Twee inhoudsblokken."));
+   const wrong=ps.filter(q=>q.lvl!==(/^\s*(katniss|peeta)/i.test(q.text)? 1 : 0));
+   res.push(item(ps.length>=6 && !wrong.length, "Katniss- en Peeta-regels springen één niveau in", wrong.length? `nog niet goed: '${wrong[0].text.slice(0,40)}'` : "", "Klik vooraan in de regel › Lijstniveau verhogen (Tab). Andere regels blijven links (Shift+Tab)."));
+   res.push(item(s.shapes.some(x=>x.kind==="pic" && x.x+x.cx/2>P.w*0.45), "Rechts staat de foto van Katniss", "", "Klik in het rechtse vak op het pictogram Afbeeldingen › Katniss.jpg."));
+   return res; },
+ OPS3(P,p){ const s=P.slides[2], res=[], b=bodyOf(s), ps=b? b.paras.filter(q=>q.text.includes(":")) : [];
+   let kop=ps.length>=5, rest=ps.length>=5;
+   for(const q of ps){ const ci=q.text.indexOf(":"); let pos=0;
+     for(const r of q.runs){ const a=pos, e=pos+r.t.length; pos=e; if(!r.t.trim()) continue;
+       if(a<=ci && !isB(r)) kop=false; if(a>ci && isB(r)) rest=false; } }
+   res.push(item(kop, "De kopjes tot en met het dubbelpunt zijn vet", "", "Selecteer Setting: (met het dubbelpunt) › Vet. Doe dit voor elk kopje."));
+   res.push(item(rest, "De rest van de zin is niet vet", "", "Selecteer de tekst na het dubbelpunt › zet Vet uit.", 1));
+   const all_=b? b.paras.filter(q=>q.text.trim()) : [];
+   res.push(item(all_.length && all_.every(q=>(q.buChar && q.buChar!=="•") || q.buBlip), "Een ander opsommingsteken dan het bolletje", all_.some(q=>q.buAuto)? "dat is nummering, geen opsommingsteken" : "", "Selecteer alles › pijltje bij Opsommingstekens › kies een ander teken."));
+   return res; },
+ OBJ1(P,p,V){ const s=P.slides[3], res=[];
+   res.push(item(s.layout==="titleOnly", "Dia 4 heeft de indeling Alleen titel", `nu ${LAYOUT[s.layout]||s.layout}`, "Start › Indeling › Alleen titel."));
+   const c=s.shapes.filter(x=>!x.ph && x.geom==="ellipse");
+   res.push(item(c.length===3 && c.every(x=>Math.abs(x.cx-x.cy)<=x.cx*0.02), "3 perfecte cirkels", c.length!==3? `nu ${c.length} ovaal/ovalen` : "niet alle ovalen zijn rond", "Teken een Ovaal met Shift ingedrukt, of typ dezelfde hoogte en breedte."));
+   const want=V.cm*360000, bad=c.filter(x=>Math.abs(x.cx-want)>want*0.03||Math.abs(x.cy-want)>want*0.03);
+   res.push(item(c.length && !bad.length, `De cirkels zijn ${V.cm} cm`, bad.length? `nu ${cm(bad[0].cx)} × ${cm(bad[0].cy)} cm` : "", `Vormopmaak › Hoogte en Breedte ${V.cm} cm.`));
+   res.push(item(c.length===3 && c.every(x=>x.blipFill), "Elke cirkel is opgevuld met een foto", "", "Vorm opmaken › Opvulling › Opvulling met figuur › Invoegen."));
+   const nm=["katniss","peeta","gale"].filter(n=>s.shapes.some(x=>!x.ph && !x.txBox && x.geom==="rect" && norm(x.text).includes(n)));
+   res.push(item(nm.length===3, "Onder elke cirkel een rechthoek met de naam", `${nm.length} van de 3 gevonden`, "Invoegen › Vormen › Rechthoek en typ de naam erin."));
+   const ys=c.map(x=>x.y); res.push(item(c.length>=2 && Math.max(...ys)-Math.min(...ys)<=36000, "De cirkels staan op dezelfde hoogte", "", "Selecteer de cirkels › Uitlijnen › Boven uitlijnen.", 1));
+   return res; },
+ OBJ2(P,p,V){ const s=P.slides[1], res=[];
+   const j=s.shapes.find(x=>x.geom==="flowChartSummingJunction");
+   res.push(item(!!j && Math.abs(j.cx-j.cy)<=j.cx*0.02 && j.cx>=14*360000*0.98, "Een perfecte cirkel Samenvoeging van minstens 14 cm", j? `nu ${cm(j.cx)} × ${cm(j.cy)} cm` : "vorm Stroomdiagram: Samenvoeging niet gevonden", "Invoegen › Vormen › Stroomdiagram › Samenvoeging, met Shift, en minstens 14 cm."));
+   res.push(item(!!j && j.bgFill, "Opvulling: Diaachtergrondopvulling", "", "Vorm opmaken › Opvulling › Diaachtergrondopvulling."));
+   const ln=j && kid(j.spPr,"ln"), lc=ln && kid(ln,"solidFill"), white=!!lc && (all(lc,"schemeClr").some(c=>/^(bg1|lt1)$/.test(at(c,"val"))) || all(lc,"srgbClr").some(c=>/^FFFFFF$/i.test(at(c,"val"))));
+   res.push(item(white, "Een witte rand", "", "Vorm opmaken › Lijn › Effen lijn › kleur wit.", 1));
+   const sh=j && shadowOf(j.spPr), sx=sh? +(at(sh,"sx")||100000) : 0;
+   res.push(item(!!sh && Math.abs(sx-V.sz*1000)<=600, `Schaduw met grootte ${V.sz}%`, sh? `nu ${Math.round(sx/1000)}%` : "geen schaduw", `Effecten › Schaduw › Grootte ${V.sz}%.`));
+   const c=s.shapes.find(x=>!x.ph && x.geom==="ellipse" && x.blipFill);
+   res.push(item(!!c && Math.abs(c.cx-c.cy)<=c.cx*0.02, `In het midden een cirkel met de foto van ${V.fig}`, s.shapes.some(x=>x.geom==="ellipse")? "de cirkel heeft nog geen foto of is niet rond" : "geen cirkel gevonden", "Teken een Ovaal met Shift › Opvulling met figuur."));
+   const cl=c && kid(c.spPr,"ln"); res.push(item(!!c && !!cl && !!kid(cl,"noFill") && !!shadowOf(c.spPr), "De kleine cirkel: geen rand, wel een schaduw", "", "Lijn › Geen lijn. Effecten › Schaduw.", 1));
+   return res; },
+ OBJ3(P,p){ const s=P.slides[1], res=[], want={Regisseur:0, Budget:270, Trivia:180, Prijzen:90};
+   const tb=w=>s.shapes.find(x=>same(x.text,w));
+   const bad=Object.keys(want).filter(w=>!tb(w) || !degOk(tb(w).rot, want[w]));
+   res.push(item(!bad.length, "Budget 270°, Trivia 180°, Prijzen 90°, Regisseur 0°", `nog niet goed: ${bad.join(", ")}`, "Klik op het tekstvak › Vormopmaak › Draaien › Meer draaiopties › typ de draaiing."));
+   const g=s.shapes.find(x=>x.kind==="grp" && !x.inGroup && x.kids.some(k=>k.geom==="flowChartSummingJunction") && Object.keys(want).every(w=>x.kids.some(k=>same(k.text,w))));
+   res.push(item(!!g, "De grote cirkel en de 4 tekstvakken zijn gegroepeerd", s.shapes.some(x=>x.kind==="grp")? "de groep is niet volledig" : "geen groep gevonden", "Selecteer de cirkel en de 4 tekstvakken (Shift) › rechtermuisknop › Groeperen."));
+   const c=s.shapes.find(x=>!x.ph && x.geom==="ellipse" && x.blipFill);
+   res.push(item(!!c && !c.inGroup, "De kleine cirkel hoort niet bij de groep", "", "Groepering opheffen en opnieuw groeperen zonder de kleine cirkel.", 1));
+   res.push(item(!!g && !!c && Math.abs((c.x+c.cx/2)-(g.x+g.cx/2))<180000 && Math.abs((c.y+c.cy/2)-(g.y+g.cy/2))<180000, "De kleine cirkel staat in het midden van de grote", "", "Selecteer de groep en de kleine cirkel › Uitlijnen › Centreren en Midden uitlijnen."));
+   const j=g && g.kids.find(k=>k.geom==="flowChartSummingJunction");
+   if(j){ const cx=j.x+j.cx/2, cy=j.y+j.cy/2, ce=w=>{ const t=g.kids.find(k=>same(k.text,w)); return t? [t.x+t.cx/2-cx, t.y+t.cy/2-cy] : [0,0]; };
+     const q=ce("Regisseur")[1]<0 && ce("Trivia")[1]>0 && ce("Budget")[0]<0 && ce("Prijzen")[0]>0;
+     res.push(item(q, "Elk woord staat in het juiste vak (boven, links, onder, rechts)", "", "Sleep de tekstvakken in de vier vakken van de cirkel.", 1)); }
+   return res; },
  ANI1(P,p){ return animCheck(P,p); }, ANI2(P,p){ return animCheck(P,p); }, ANI3(P,p){ return animCheck(P,p); },
- OVE1(P,p){ const res=[], k=P.slides.map(s=>s.trKind);
-   const miss=P.slides.filter(s=>!s.trKind||s.trKind==="none").map(s=>s.i); res.push(item(!miss.length, "Alle dia's hebben een overgang", `geen overgang op dia ${miss.join(", ")}`, "Klik op Op alles toepassen."));
-   res.push(item(new Set(k).size===1, "Overal dezelfde overgang", "", "Kies één overgang en klik op Op alles toepassen."));
-   const bd=P.slides.filter(s=>Math.abs(s.trDur-p.dur)>60).map(s=>s.i); res.push(item(!bd.length, "Duur 1,30 seconden", `andere duur op dia ${bd.join(", ")}`, "Overgangen › Duur: 01,30.")); return res; },
- OVE2(P,p){ const res=[], a=P.slides[p.src-1], b=P.slides[p.morph-1];
-   const pa=a&&a.shapes.find(x=>x.kind==="pic"), pb=b&&b.shapes.find(x=>x.kind==="pic");
-   res.push(item(!!pb && same(a.title,b.title), `Dia ${p.morph} is een kopie van dia ${p.src}`, "", "Rechtermuisknop op dia 2 › Dia dupliceren."));
-   res.push(item(!!(pa&&pb) && pb.cx>pa.cx*1.1 && (Math.abs(pb.x-pa.x)>180000||Math.abs(pb.y-pa.y)>180000), `Op dia ${p.morph} is de afbeelding groter en verplaatst`, "", "Maak de afbeelding op de kopie groter en sleep ze weg."));
-   res.push(item(!!b && b.trKind==="morph", `Dia ${p.morph} heeft de overgang Morph`, b&&b.trKind? `nu: ${b.trKind}` : "", "Klik op dia 3 › Overgangen › Morph.")); return res; },
- OVE3(P,p){ const res=[];
-   const nk=P.slides.filter(s=>s.trKind!==p.kind).map(s=>s.i); res.push(item(!nk.length, "Alle dia's hebben de overgang Splitsen", `nog niet op dia ${nk.join(", ")}`, "Overgangen › Splitsen › Op alles toepassen."));
-   const bd=P.slides.filter(s=>Math.abs(s.trDur-p.dur)>60).map(s=>s.i); res.push(item(!bd.length, "Duur 1,30 seconden", `andere duur op dia ${bd.join(", ")}`, "Duur: 01,30."));
-   const ba=P.slides.filter(s=>Math.abs(s.advTm-p.adv)>100).map(s=>s.i); res.push(item(!ba.length, "Automatisch verder na 3 seconden", `niet op dia ${ba.join(", ")}`, "Volgende dia › vink Na aan › 00:03,00.")); return res; },
- LNK1(P,p,V){ const s=P.slides[p.index-1]; const b=s&&s.shapes.find(x=>x.ph==="body"||(x.ph&&x.ph!=="title"&&x.paras.length>1)); const res=[];
-   const ps=b? b.paras.filter(x=>x.text) : [];
-   for(const q of ps.slice(0,p.words)){ const ln=q.runs.map(r=>r.link).find(Boolean); const tgt=ln&&ln.slide? P.slides[ln.slide-1] : null;
-     res.push(item(!!tgt && same(tgt.title,q.text), `'${q.text}' linkt naar de dia ${q.text}`, ln? (tgt? `linkt naar dia ${ln.slide} (${tgt.title})` : ln.url? "linkt naar een website" : "linkt niet naar een dia") : "geen koppeling", "Selecteer het woord › Invoegen › Koppeling › Plaats in dit document.")); }
+ OVE1(P,p,V){ const res=[], sel=P.slides.slice(p.first-1, p.last);
+   const miss=sel.filter(s=>!s.trKind||s.trKind==="none").map(s=>s.i);
+   res.push(item(sel.length===p.last-p.first+1 && !miss.length, `Dia ${p.first} tot ${p.last} hebben een overgang`, `geen overgang op dia ${miss.join(", ")}`, "Selecteer dia 2 tot 6 › Overgangen › kies een overgang."));
+   const kinds=new Set(sel.map(s=>s.trKind).filter(Boolean)); res.push(item(kinds.size===1 && !kinds.has("morph"), "Overal dezelfde overgang (geen Morph)", kinds.has("morph")? "Morph is hier niet de bedoeling" : kinds.size>1? `${kinds.size} verschillende overgangen` : "", "Selecteer dia 2 tot 6 samen en kies één overgang."));
+   const bd=sel.filter(s=>s.trKind && Math.abs(s.trDur-V.ms)>60).map(s=>s.i); res.push(item(!miss.length && !bd.length, `Duur ${V.dur}`, bd.length? `andere duur op dia ${bd.join(", ")}` : "", `Overgangen › Duur: ${V.dur}.`));
+   res.push(item(!P.slides[0].trKind || P.slides[0].trKind==="none", "Dia 1 heeft geen overgang", "", "Klik op dia 1 › Overgangen › Geen.", 1)); return res; },
+ OVE2(P,p){ const res=[], S=[1,2,3].map(i=>P.slides[i]);
+   res.push(item(S.every(s=>s && /verborgen/i.test(s.title)), "Dia 2, 3 en 4 zijn Verborgen feiten", `nu ${P.slides.filter(s=>/verborgen/i.test(s.title)).length} keer`, "Rechtermuisknop op dia 2 › Dia dupliceren (2 keer)."));
+   [1,2].forEach(k=>{ const s=S[k]; if(!s) return; const g=s.shapes.find(x=>x.kind==="grp"&&!x.inGroup), c=s.shapes.find(x=>!x.inGroup && x.geom==="ellipse");
+     res.push(item(!!g && degOk(g.rot, 90*k), `Dia ${2+k}: de groep is ${90*k}° naar rechts gedraaid`, g? `nu ${Math.round(deg(g.rot))}°` : "geen groep", "Klik op de groep › Vormopmaak › Draaien › 90° rechtsom draaien.", 1.5));
+     res.push(item(!!c && degOk(c.rot, -45*k), `Dia ${2+k}: de kleine cirkel is ${45*k}° naar links gedraaid`, c? `nu ${Math.round(deg(c.rot))}°` : "", `Meer draaiopties › typ ${360-45*k}°.`, 1.5)); });
+   const nm=[S[1],S[2]].filter(s=>!s || s.trKind!=="morph").map((s,i)=>i+3);
+   res.push(item(!nm.length, "Dia 3 en 4 hebben de overgang Morph", `nog niet op dia ${nm.join(", ")}`, "Selecteer dia 3 en 4 › Overgangen › Morph.")); return res; },
+ OVE3(P,p,V){ const res=[], a=P.slides[2], b=P.slides[3];
+   res.push(item(!!a && !!b && /personages/i.test(a.title) && /personages/i.test(b.title), "Dia 3 en 4 zijn Personages", "", "Rechtermuisknop op dia 3 › Dia dupliceren."));
+   const objs=s=>s? s.shapes.filter(x=>!x.ph && !x.inGroup) : [];
+   const inA=objs(a).filter(x=>x.x+x.cx>0);
+   res.push(item(!!a && objs(a).length>=3 && !inA.length, "Op dia 3 staan de cirkels en de namen links buiten de dia", inA.length? `${inA.length} object(en) staan nog (deels) op de dia` : "", "Sleep alles links naast de dia, helemaal buiten het witte vlak."));
+   res.push(item(!!b && objs(b).filter(x=>x.geom==="ellipse" && x.x>=0).length>=3, "Op dia 4 staan de cirkels op de dia", "", "Laat de kopie zoals ze was."));
+   res.push(item(!!b && b.trKind==="morph", "Dia 4 heeft de overgang Morph", b&&b.trKind? `nu ${b.trKind}` : "", "Klik op dia 4 › Overgangen › Morph."));
+   res.push(item(!!b && b.trKind==="morph" && Math.abs(b.trDur-V.ms)<=60, `Duur ${V.dur}`, b&&b.trDur? `nu ${(b.trDur/1000).toFixed(2).replace(".",",")}` : "", `Overgangen › Duur ${V.dur}.`)); return res; },
+ LNK1(P,p){ const s=P.slides[p.index-1], b=bodyOf(s), res=[], ps=b? b.paras.filter(q=>q.text.trim()) : [];
+   for(const q of ps.slice(0,6)){ const ln=q.runs.map(r=>r.link).find(Boolean), tgt=ln&&ln.slide? P.slides[ln.slide-1] : null, key=norm(q.text);
+     res.push(item(!!tgt && norm(tgt.title).includes(key), `'${q.text}' linkt naar de juiste dia`, ln? (tgt? `linkt naar dia ${ln.slide} (${tgt.title})` : ln.url? "linkt naar een website" : "linkt niet naar een dia") : "geen koppeling", "Selecteer het woord › Invoegen › Koppeling › Plaats in dit document › kies de dia met dezelfde titel.")); }
+   if(!ps.length) res.push(item(false,"Geen inhoudsopgave gevonden op dia 2","",""));
    return res; },
- LNK2(P,p){ const res=[];
-   for(let i=p.back[0];i<=p.back[1];i++){ const s=P.slides[i-1]; if(!s) continue; const ok=s.shapes.some(x=>!x.ph && x.link && (x.link.slide===p.index));
-     res.push(item(ok, `Dia ${i}: een vorm met een koppeling naar de indexdia`, s.shapes.some(x=>!x.ph&&x.link)? "de koppeling gaat niet naar dia 2" : "geen vorm met koppeling", "Klik op de vorm › Invoegen › Koppeling › Plaats in dit document › Inhoud.", 1.5)); }
+ LNK2(P,p,V){ const res=[];
+   for(const i of V.lst){ const s=P.slides[i-1]; const ok=!!s && s.shapes.some(x=>!x.ph && x.link && x.link.slide===p.index);
+     res.push(item(ok, `Dia ${i}: camera-icoon met koppeling naar dia 2`, s && s.shapes.some(x=>!x.ph&&x.link)? "de koppeling gaat niet naar dia 2" : "geen pictogram met koppeling", "Klik op het pictogram › Invoegen › Koppeling › Plaats in dit document › Inhoudsopgave.")); }
    return res; },
- LNK3(P,p){ const res=[], s1=P.slides[0], last=P.slides[P.slides.length-1];
-   const ab=s1.shapes.find(x=>/^actionButton/.test(x.geom)); res.push(item(!!ab && !!ab.link && /next/i.test(ab.link.jump||"") , "Dia 1: actieknop Volgende", ab? "de knop gaat niet naar de volgende dia" : "geen actieknop", "Invoegen › Vormen › Actieknoppen › Volgende."));
-   const mi=last.shapes.find(x=>/meer info/i.test(x.text)); const ul=mi && (mi.link || mi.paras.flatMap(q=>q.runs).map(r=>r.link).find(Boolean));
-   res.push(item(!!ul && !!ul.url && /^https?:\/\//i.test(ul.url), "'Meer info' linkt naar een website", ul? "dit is geen webadres" : "geen koppeling", "Selecteer Meer info › Invoegen › Koppeling › typ een adres dat begint met https://."));
-   const pic=last.shapes.find(x=>x.kind==="pic"); res.push(item(!!pic && !!pic.link && (pic.link.slide===1 || /first/i.test(pic.link.jump||"")), "De afbeelding linkt naar dia 1", pic&&pic.link? "de koppeling gaat niet naar dia 1" : "", "Klik op de afbeelding › Invoegen › Koppeling › Plaats in dit document › dia 1.")); return res; }
+ LNK3(P,p){ const res=[], s=P.slides[1], dec=u=>{ try{ return decodeURIComponent(u).toLowerCase(); }catch(e){ return String(u).toLowerCase(); } };
+   const ab=s && s.shapes.find(x=>x.geom==="actionButtonInformation");
+   res.push(item(!!ab, "Dia 2: actieknop Informatie ophalen", s && s.shapes.some(x=>/^actionButton/.test(x.geom))? "een andere actieknop" : "geen actieknop", "Invoegen › Vormen › Actieknoppen › Informatie ophalen (i)."));
+   res.push(item(!!ab && !!ab.link && !!ab.link.url && /wikipedia\.org\/wiki\/the_hunger_games_\(film\)/.test(dec(ab.link.url)), "De actieknop gaat naar de website van de film", ab&&ab.link? (ab.link.url? `nu ${ab.link.url}` : "hij gaat niet naar een website") : "", "Actie-instellingen › Hyperlink naar › URL › plak het adres uit de opdracht."));
+   res.push(item(!!ab && ab.x+ab.cx/2>P.w*0.7 && ab.y+ab.cy/2>P.h*0.7, "De knop staat rechtsonder", "", "Sleep de knop naar de hoek rechtsonder.", 1));
+   const t=slideByTitle(P,/trailer/i), ln=t && t.shapes.flatMap(x=>[x.link, ...x.paras.flatMap(q=>q.runs.map(r=>r.link))]).find(l=>l&&l.url);
+   res.push(item(!!ln && /mfmrpu43df8/i.test(ln.url), "De zin op de dia Bekijk de trailer linkt naar de YouTube-trailer", ln? `nu ${ln.url}` : "geen koppeling", "Selecteer de zin › Invoegen › Koppeling › plak het YouTube-adres."));
+   return res; }
 };
-function waCheck(P,p,V){ const s=P.slides[p.slide-1], res=[];
-  const was=s.shapes.filter(x=>x.text && wordartInfo(x).isWA), wa=was.find(x=>norm(x.text).includes(norm(V.topic))) || was[0];
-  res.push(item(!!wa && norm(wa.text).includes(norm(V.topic)), `De titel '${V.topic}' staat in WordArt`, wa? `WordArt gevonden met '${wa.text}'` : "geen WordArt gevonden (enkel gewone tekstvakken)", "Invoegen › WordArt en typ de titel."));
-  const plain=s.shapes.filter(x=>x!==wa && norm(x.text)===norm(V.topic)); res.push(item(!plain.length, "Het oude tekstvak met de titel is verwijderd", "", "Klik op de rand van het oude tekstvak › Delete.", 1));
-  const e=wa? wordartInfo(wa).eff : [];
-  if(p.effects) res.push(item(e.length>=p.effects, `Minstens ${p.effects} teksteffecten`, e.length? `nu ${e.length}: ${e.join(", ")}` : "geen teksteffecten", "Vormopmaak › Teksteffecten › Schaduw, Gloed, Weerspiegeling of Transformeren."));
-  if(p.warp) res.push(item(e.includes("transformeren"), "Teksteffect Transformeren", "", "Teksteffecten › Transformeren."));
-  if(p.shadow) res.push(item(e.includes("schaduw"), "Teksteffect Schaduw", "", "Teksteffecten › Schaduw."));
-  if(p.sub){ const sb=s.shapes.find(x=>x!==wa && /weetjes/i.test(x.text)); const rp=sb? sb.paras.flatMap(q=>q.runs).map(r=>r.rPr) : [];
-    res.push(item(rp.length && rp.every(r=>+at(r,"sz")>=2400), "Ondertitel minstens 24 pt", "", "Tekengrootte 24 of meer."));
-    res.push(item(rp.length && rp.every(r=>!!(r&&kid(r,"solidFill"))), "Ondertitel met een tekstkleur", "", "Start › Tekstkleur.", 1));
-    res.push(item(!!sb && Math.abs(sb.x+sb.cx/2-P.w/2) < P.w*0.02, "De ondertitel staat horizontaal gecentreerd op de dia", "", "Vormopmaak › Uitlijnen › Horizontaal centreren.")); }
-  return res; }
+const FEITEN_W = ["Regisseur","Budget","Trivia","Prijzen"];
 function animCheck(P,p){ const s=P.slides[p.slide-1], res=[]; if(!s) return [item(false,`Dia ${p.slide} niet gevonden`,"","")];
-  const pics=s.shapes.filter(x=>x.kind==="pic"), title=s.shapes.find(x=>x.ph==="title"||x.ph==="ctrTitle");
-  const who = k => k==="title"? (title&&title.id) : (pics[+k.slice(3)]||{}).id;
-  const A=s.anims, name={emph150:"Vergroten/verkleinen (Groot)", path:"animatiepad", exit:"een eindeffect", exitfade:"eindeffect Vervagen", entr:"een ingangseffect"};
-  const match = (a, kind) => kind==="emph150"? (a.cls==="emph" && a.id===6) : kind==="path"? a.cls==="path" : kind==="exit"? a.cls==="exit" : kind==="exitfade"? (a.cls==="exit" && a.id===10) : a.cls==="entr";
-  res.push(item(A.length===p.seq.length, `${p.seq.length} animaties op dia ${p.slide}`, `nu ${A.length}`, "Kijk in het Animatiedeelvenster: verwijder dubbele of ontbrekende animaties."));
-  p.seq.forEach(([obj,kind],i)=>{ const a=A[i], tgt=who(obj), lab=obj==="title"? "de titel" : `afbeelding ${+obj.slice(3)+1}`;
-    const ok = !!a && a.spid===tgt && match(a,kind);
-    res.push(item(ok, `Animatie ${i+1}: ${lab} – ${name[kind]}`, !a? "ontbreekt" : a.spid!==tgt? "staat op een ander object of in een andere volgorde" : `gevonden: ${({emph:"nadruk",entr:"ingang",exit:"eind",path:"pad"})[a.cls]||a.cls}${a.cls==="emph"&&a.id!==6?" (een ander nadrukeffect)":""}`, kind==="emph150"? "Animaties › Vergroten/verkleinen." : kind==="path"? "Animatie toevoegen › Animatiepaden." : "Animatie toevoegen › kies het effect. Herschik de volgorde in het Animatiedeelvenster.", 1.5));
-    if(kind==="emph150" && a && match(a,kind)) res.push(item(a.scale>=145000, `Animatie ${i+1}: hoeveelheid Groot (150%)`, `nu ${Math.round(a.scale/1000)}%`, "Effectopties › Groot.", 1)); });
-  const notAfter=(p.after||[]).filter(i=>A[i] && A[i].node!=="afterEffect").map(i=>i+1);
-  res.push(item(!notAfter.length, "Begin: Na vorige", `nog niet bij animatie ${notAfter.join(", ")}`, "Klik op de animatie › Begin: Na vorige.")); return res; }
-const themeItem = P => item(!isOfficeTheme(P.theme), "Een ontwerp gekozen", "nog het standaard Office-thema", "Tabblad Ontwerpen › klik op een ontwerp.");
-function basisP(P){ return [item(!isOfficeTheme(P.theme), "Basis · een ontwerp gekozen", "nog het standaard Office-thema", "Tabblad Ontwerpen › klik op een ontwerp.", 1)]; }
+  const pic=s.shapes.find(x=>x.kind==="pic"), title=titleOf(s), body=bodyOf(s);
+  const who = k => k==="title"? (title&&title.id) : k==="body"? (body&&body.id) : (pic||{}).id;
+  const A=s.anims, name={growturn:"Vergroten en omdraaien", zoom:"In- en uitzoomen", circleout:"Vorm (Cirkel, Uit)", teeter:"Wankelen"};
+  const match = (a, kind) => kind==="growturn"? (a.cls==="entr" && a.id===31) : kind==="zoom"? (a.cls==="entr" && (a.id===53||a.id===23)) :
+     kind==="circleout"? (a.cls==="entr" && (/circle\(out\)/.test(a.filter) || (a.id===6 && a.sub===32))) : (a.cls==="emph" && (a.id===32));
+  res.push(item(A.length===p.seq.length, `${p.seq.length} animaties op dia ${p.slide}`, `nu ${A.length}`, "Kijk in het Animatiedeelvenster: verwijder dubbele of zet ontbrekende animaties erbij."));
+  p.seq.forEach(([obj,kind],i)=>{ const a=A[i], tgt=who(obj), lab={title:"de titel", body:"de tekst", pic0:"de foto"}[obj];
+    const ok=!!a && a.spid===tgt && match(a,kind);
+    const found=a? ((ANAME[a.cls]||{})[a.id] || CLS[a.cls] || a.cls) + (a.cls==="entr" && /circle\(in\)/.test(a.filter)? " (richting In)" : "") : "";
+    res.push(item(ok, `Animatie ${i+1}: ${lab} – ${name[kind]}`, !a? "ontbreekt" : a.spid!==tgt? "staat op een ander object of in een andere volgorde" : `gevonden: ${found}`, kind==="circleout"? "Animaties › Vorm › Effectopties › Cirkel en Uit." : kind==="teeter"? "Klik op de foto › Animatie toevoegen › Nadruk › Wankelen." : `Animaties › ${name[kind]} (klik op Meer ▾ of Meer ingangseffecten).`, 1.5)); });
+  const notAfter=A.map((a,i)=>a.nodes.every(n=>n==="afterEffect")? 0 : i+1).filter(Boolean);
+  res.push(item(A.length && !notAfter.length, "Alles start Na vorige", `nog niet bij animatie ${notAfter.join(", ")}`, "Klik op de animatie › Begin: Na vorige.")); return res; }
 
 /* ---------- algemeen ---------- */
 async function check(file, ex, expectName, variantOf){
@@ -607,7 +668,8 @@ async function check(file, ex, expectName, variantOf){
     } else { const P=pmodel(F); if(!P.slides.length) throw 0;
       if(v<0){ const txtAll=P.slides.map(s=>s.shapes.map(x=>x.text).join(" ")).join(" ").toLowerCase(); v=ex.v.findIndex(x=>txtAll.includes(x.items[0].toLowerCase())); meta.noMark=true; }
       meta.variant=v; const V=ex.v[Math.max(0,v)]||ex.v[0];
-      return {res: res.concat(P_[ex.id](P, ex.p, V), ex.th==="ontwerp"&&ex.id!=="ONT3"? [] : basisP(P)), meta};
+      VOORNAAM = (String(expectName).split("_RemT1_")[1]||"").split("_")[1]||"";
+      return {res: res.concat(P_[ex.id](P, ex.p, V), ex.id==="ONT1"? [] : basisP(P)), meta};
     }
   }catch(e){ console.error(e); return {res:res.concat([item(false,"Er liep iets mis bij het nakijken","","Kijk na of je het juiste bestand uploadt. Lukt het niet, vraag hulp aan je leerkracht.")]), meta}; }
 }
