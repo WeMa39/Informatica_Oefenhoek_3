@@ -125,6 +125,34 @@ details.help ol{margin:8px 0 2px}
 .other{margin-top:12px}
 .other summary{cursor:pointer;color:var(--muted);font-size:.9rem}
 .flagtbl td:first-child{font:700 1rem ui-monospace,Consolas,monospace;width:34px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.prog .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sech{font:600 1.45rem var(--display);margin:22px 0 4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}
+.tc{text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg);font-size:.86rem}
+.tc b{font:600 .92rem var(--body);line-height:1.3}.tc .of{color:var(--muted);font-size:.8rem}.tc .kw{color:var(--muted);font-size:.78rem}
+.tc .stt{font-size:.82rem;font-weight:500}.tc .btn{align-self:flex-start;margin-top:4px}
+.tc.done{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tc.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tc.lock{opacity:.55}.tc.maybe{border-style:dashed;opacity:.55}.tc.sel{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.howbar{border-left:4px solid var(--acc);background:var(--acc-soft);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.exhead{display:flex;justify-content:space-between;align-items:center}
+.badge{background:var(--acc);color:var(--on);font:600 1rem var(--display);border-radius:10px;padding:4px 12px}
+.extitle{font:600 1.5rem var(--display);margin:8px 0 6px;line-height:1.2}.extitle .of{color:var(--muted);font-size:1.05rem}
+.spills{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.spills span{border:1.5px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.78rem}
+.okt{display:inline-block;margin:0 0 10px}
+.why{border-left:4px solid var(--no);background:var(--no-soft);border-radius:10px;padding:10px 14px;display:grid;gap:2px;font-size:.9rem;margin-bottom:10px}.why b{color:var(--no)}
+.mode{border-left:4px solid #E0A526;background:#FFF6DD;color:#3A2E10;border-radius:10px;padding:10px 14px;font-size:.9rem;margin-bottom:14px}
+.mode.help{border-left-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mode:not(.help){background:#3A3016;color:#FCE9B8}}
+.sec{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;display:grid;gap:10px}
+.sec h3{font:600 1.05rem var(--display);margin:0}
+.dlbox{background:var(--acc-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.olist{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;gap:6px}
+.olist li{counter-increment:o;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 8px 40px;position:relative;font-size:.93rem}
+.olist li::before{content:counter(o) ".";position:absolute;left:12px;top:8px;font:600 .95rem var(--display);color:var(--acc)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.8rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -225,61 +253,109 @@ function fileName(e){ const kl=(S.klas||"klas").trim().replace(/\s+/g,""); retur
 const fmt = n => String(n).replace(".",",");
 
 /* ---------- schermen ---------- */
+/* extra uitleg per onderdeel: trefwoorden op de kaart en "Waarom oefen je dit?" */
+const INFO = {
+ werkbladen:["naam · verwijderen · volgorde · tabkleur","In de taken van trimester 1 kregen werkbladen niet de gevraagde naam, stonden ze niet op de juiste plaats of bleven lege bladen staan."],
+ titel:["samenvoegen · lettertype · tekstkleur","De titel stond niet samengevoegd en gecentreerd boven de tabel, of had niet de gevraagde opmaak."],
+ tabel:["randen · koppen · uitlijning","De tabel had niet de juiste randen, de kopjes waren niet opgemaakt of getallen stonden niet goed uitgelijnd."],
+ kolommen:["kolombreedte · tekstterugloop","Kolommen waren te smal (####) of veel te breed, en lange kopjes kregen geen tekstterugloop."],
+ getal:["€ 0,00 · % · decimalen · eigen notatie","Bedragen, percentages en andere getallen kregen niet de juiste getalnotatie, of de tekens werden zelf getypt."],
+ formules:["× + – · $ vaste cel","Berekeningen werden niet met celverwijzingen gemaakt, of een vaste cel kreeg geen $-tekens."],
+ functies:["SOM · GEMIDDELDE · MAX · MIN · AANTAL","Bij de overzichten ontbraken de functies of werd een verkeerd bereik gebruikt."],
+ opzoeken:["VERT.ZOEKEN · ONWAAR · WAAR","Gegevens opzoeken in een andere tabel lukte nog niet (verkeerde kolom, geen $ of geen ONWAAR)."],
+ kopieren:["kopiëren · opmaak kopiëren · sorteren","Gegevens kwamen niet op de juiste plaats, kregen niet dezelfde opmaak of werden niet als hele tabel gesorteerd."],
+ grafiek:["kolom · lijn · cirkel · grafiekblad","De grafiek had niet het juiste type, stond niet op een eigen grafiekblad of miste titels."],
+ grafiekopmaak:["stijl · labels · tekengebied · as","De grafiek werd nog niet (juist) opgemaakt: labels, kleuren, as of tekengebied."],
+ voettekst:["voettekst · datum · pagina · liggend","De voettekst of de pagina-instelling ontbrak, of de datum en het paginanummer werden zelf getypt."],
+ ontwerp:["achtergrond · titeldia · vormen samenvoegen","De dia's kregen nog geen passende achtergrond of titeldia."],
+ tekst:["lettertype · hoofdletters · schaduw","De tekst op de dia's kreeg nog niet de gevraagde opmaak."],
+ opsomming:["indeling · niveaus · opsommingstekens","Indelingen en opsommingen werden nog niet goed gebruikt."],
+ objecten:["cirkels · foto in vorm · groeperen","Vormen en afbeeldingen werden nog niet netjes ingevoegd, opgevuld of gegroepeerd."],
+ animaties:["ingang · nadruk · na vorige","De animaties ontbraken of startten niet in de juiste volgorde."],
+ overgangen:["overgang · duur · Morph","De dia-overgangen ontbraken of waren niet gelijk."],
+ links:["hyperlinks · inhoudsopgave · actieknop","De koppingen naar dia's en websites ontbraken."],
+};
 function render(){
   if(!S.mask){ app.innerHTML = loginCard() + (LEERKRACHT? teacherCard() : ""); bindLogin(); bindTeacher(); return; }
   const T = traject(), real = T.filter(x=>!x.maybe);
   const cur = T.find(x=>!x.maybe && !isDone(S.ex[x.e.id]));
   const sel = (S.sel && T.find(x=>x.e.id===S.sel && !x.maybe && (isDone(S.ex[x.e.id]) || x===cur))) || cur;
   const done = real.filter(x=>isDone(S.ex[x.e.id])).length;
-  const scores = real.map(x=>S.ex[x.e.id]).filter(x=>x && x.sent && x.best!=null).map(x=>x.best);
-  const avg = scores.length? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10 : null;
-  const groups = []; for(const x of T){ let g=groups.find(g=>g.t===x.t); if(!g){ g={t:x.t, items:[]}; groups.push(g); } g.items.push(x); }
   app.innerHTML = `<section class="card">
     <div class="who"><div><span class="kick">${esc(S.klas)} · code ${esc(S.code)}</span><h2>Hoi ${esc(S.name.split(/\s+/)[0])}!</h2></div>
       <button class="btn ghost small" id="b-out">Andere naam of code</button></div>
-    <div class="stats"><div class="stat"><b>${groups.length}</b><span>onderdelen voor jou</span></div>
-      <div class="stat"><b>${done} / ${real.length}</b><span>oefeningen klaar</span></div>
-      <div class="stat"><b>${avg===null? "–" : fmt(avg)+" / 10"}</b><span>gemiddelde tot nu toe</span></div></div>
-    <p class="rules">Werk de oefeningen <b>in volgorde</b> af. Een oefening is klaar vanaf <b>${PAS}/10</b>. Lukt dat na ${MAXPOGING} pogingen nog niet, dan mag je toch verder. Daarna leg je in je eigen woorden uit wat je deed, en stuur je je bestand via Forms naar je leerkracht. Pas dan gaat de volgende oefening open. Blijf je bij de 2de oefening van een onderdeel onder ${PAS}/10, dan volgt nog een 3de.</p>
-    <div class="trail">${groups.map(g=>`<div class="track"><h3><span class="pill ${g.t.prog}">${PROG[g.t.prog]}</span>${esc(g.t.name)}</h3><div class="chips">${g.items.map(x=>chip(x, cur, sel)).join("")}</div></div>`).join("")}</div>
+    <div class="prog"><div class="bar"><i style="width:${real.length? Math.round(done/real.length*100) : 0}%"></i></div><span>${done} van ${real.length} oefeningen ingediend</span></div>
     <details class="other"><summary>Werk je op een andere computer verder?</summary>
       <p class="muted small" style="margin:6px 0">Je vorige oefeningen staan enkel op de computer waar je ze maakte. Vraag een <b>doorgangscode</b> aan je leerkracht en typ ze hier.</p>
       <form id="f-dg" class="row"><input class="txt" id="in-dg" placeholder="DG-…" style="max-width:200px" autocomplete="off"><button class="btn small" type="submit">Ga verder</button></form><div class="err" id="err-dg"></div></details>
   </section>
-  ${sel? exCard(sel) : `<section class="card"><h3>Alles klaar 🎉</h3><p class="muted" style="margin-top:6px">Je hebt al je oefeningen gemaakt en doorgestuurd. Goed gedaan!</p></section>`}
+  <h2 class="sech">Jouw traject</h2>
+  <p class="muted">Je traject heeft <b>${real.length}</b> oefeningen. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend. Blijf je bij oefening 2 van een onderdeel onder ${PAS}/10, dan volgt nog een 3de oefening.</p>
+  <div class="tgrid">${T.map((x,i)=>tcard(x, i, cur, sel)).join("")}</div>
+  <p class="howbar"><b>Zo werkt elke oefening:</b> 1 download je eigen opgave · 2 maak de opdracht in ${PROG[PROGRAMMA]} · 3 laad je bestand op en lees de feedback (verbeter en laad opnieuw op) · 4 leg uit in je eigen woorden · 5 dien in via Forms en typ het woord dat Forms je toont.</p>
+  ${sel? exCard(sel, T) : `<section class="card"><h3>Alles klaar 🎉</h3><p class="muted" style="margin-top:6px">Je hebt al je oefeningen gemaakt en ingediend. Goed gedaan!</p></section>`}
   ${LEERKRACHT? teacherCard() : ""}`;
   bindMain(); bindTeacher();
 }
-function chip(x, cur, sel){
-  const e=x.e, s=S.ex[e.id]||{};
-  if(x.maybe) return `<span class="st maybe" title="Enkel als oefening 2 onder ${PAS}/10 blijft"><i>${e.nr}</i>misschien</span>`;
-  if(isDone(s)) return `<button class="st ok${sel&&sel.e.id===e.id?" sel":""}" data-sel="${e.id}"><i>✓</i>Oef ${e.nr}${s.doorgang? " · doorgang" : " · "+fmt(s.best)+"/10"}</button>`;
-  if(cur && cur.e.id===e.id) return `<button class="st now${sel&&sel.e.id===e.id?" sel":""}" data-sel="${e.id}"><i>${e.nr}</i>Oef ${e.nr} · ${s.tries? "bezig" : "nu"}</button>`;
-  return `<span class="st lock"><i>${e.nr}</i>🔒</span>`;
+const ofN = (e, T) => { const n=T.filter(y=>y.e.th===e.th && !y.maybe).length; return e.nr===3? "extra oefening" : `oefening ${e.nr} van ${Math.max(2,n)}`; };
+function tcard(x, i, cur, sel){
+  const e=x.e, s=S.ex[e.id]||{}, inf=INFO[e.th]||["",""], head=`<b>${i+1} · ${esc(x.t.name)}</b> <span class="of">(${e.nr===3? "extra oefening" : "oefening "+e.nr})</span><span class="kw">${esc(inf[0])}</span>`;
+  if(x.maybe) return `<div class="tc maybe">${head}<span class="stt">enkel als oefening 2 onder ${PAS}/10 blijft</span></div>`;
+  if(isDone(s)) return `<div class="tc done${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">✓ ingediend${s.doorgang? " (doorgang)" : " · "+fmt(s.best)+"/10"}</span><button class="btn ghost small" data-sel="${e.id}">Bekijk</button></div>`;
+  if(cur && cur.e.id===e.id) return `<div class="tc now${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">▶ ${s.tries? "nu bezig" : "nu aan de beurt"}</span><button class="btn small" data-sel="${e.id}">Ga verder</button></div>`;
+  return `<div class="tc lock">${head}<span class="stt">🔒 vergrendeld</span></div>`;
 }
 function ring(v){ const pct=Math.max(0,Math.min(100,v*10)); const c= v>=PAS? "var(--ok)" : "var(--acc)"; return `<div class="ring" style="background:conic-gradient(${c} 0 ${pct}%,var(--line) 0)"><span>${fmt(v)}</span></div>`; }
-function exCard(x){
-  const e=x.e, t=x.t, s=X(e.id), nm=fileName(e), v=variantOf(S.name, e.id);
-  const dlName = `Opgave_${e.id}.${e.ext}`;
+function exCard(x, T){
+  const e=x.e, t=x.t, s=X(e.id), nm=fileName(e), v=variantOf(S.name, e.id), pos=T.filter(y=>!y.maybe).indexOf(x)+1, nreal=T.filter(y=>!y.maybe).length;
+  const dlName = `Opgave_${e.id}.${e.ext}`, inf=INFO[e.th]||["",""];
   const extra = (e.extra||[]).map(([l,f])=>`<a class="btn ghost small" href="opgaven/${f.replace("{v}",v)}" download>${esc(l)}</a>`).join("");
-  const basis = e.ext==="xlsx"? "bestandsnaam · tabelkoppen · kolombreedte · getalnotatie" : "bestandsnaam · Achtergrond.jpg doorzichtig als achtergrond op alle dia's";
   const VV=(e.v&&e.v[v])||{}, sub=str=>String(str).replace(/\{(\w+)\}/g,(m,k)=> VV[k]!==undefined? VV[k] : m);
+  const hulp = e.nr===1;
+  const taken = (e.opdracht && e.opdracht.length? e.opdracht : e.steps).map(sub).concat([`Sla op met <b>Ctrl + S</b>.`]);
   return `<section class="card ex" id="excard">
-    <div class="who"><div><span class="kick"><span class="pill ${t.prog}">${PROG[t.prog]}</span> ${esc(t.name)} · oefening ${e.nr}</span><h2>${esc(e.titel)}</h2></div>
-      ${isDone(s)? `<span class="tag">${s.doorgang? "doorgang" : "doorgestuurd ✓"}</span>` : ""}</div>
-    <div class="body" style="padding:14px 0 0">
-      <p class="must"><b>Zo moet het:</b> ${sub(e.must)}</p>
-      <p class="basis">Komt ook altijd terug: ${basis}</p>
-      <p class="lab">1. Download jouw opgave</p>
-      <div class="row"><a class="btn small" id="b-dl" href="opgaven/${e.id}-v${v}.${e.ext}" download="${esc(dlName)}">Opgave (${PROG[t.prog]})</a>${extra}</div>
-      <p class="save">Open ze, en bewaar ze meteen (<b>Opslaan als</b>) in je map <b>${PROG[t.prog]} › Remediëring</b> als <code>${esc(nm)}</code></p>
-      <details class="help"><summary>Hulp nodig? Bekijk het stappenplan</summary><ol class="steps">${e.steps.map(s2=>`<li>${sub(s2)}</li>`).join("")}</ol></details>
-      <p class="lab">2. Upload je oefening</p>
+    <div class="exhead"><span class="badge">${pos}</span><span class="tag">Oefening ${pos} van ${nreal}</span></div>
+    <h2 class="extitle">${esc(t.name)}: ${esc(e.titel)} <span class="of">(${ofN(e,T)})</span></h2>
+    <div class="spills"><span>1 Opgave</span><span>2 ${PROG[t.prog]}</span><span>3 Opladen</span><span>4 Uitleg</span><span>5 Indienen</span></div>
+    ${isDone(s)? `<p class="tag okt">${s.doorgang? "doorgang" : "ingediend ✓"}</p>` : ""}
+    <div class="why"><b>Waarom oefen je dit?</b><span>${esc(inf[1])} Je haalde voor dit onderdeel minder dan 60%.</span></div>
+    <div class="mode ${hulp? "help" : ""}">${hulp? `<b>Oefening 1: met uitleg.</b> Onder de opdracht staat hoe je elk onderdeel aanpakt. Lees het goed: bij de volgende oefening krijg je die uitleg niet meer.` : `<b>Oefening ${e.nr}: zonder hulp.</b> In de vorige oefening kreeg je uitleg. Nu moet je zelf bedenken hoe je elk onderdeel maakt of berekent. Na het opladen krijg je wel feedback.`}</div>
+    <div class="sec"><h3>1 · Jouw persoonlijke opgave</h3>
+      <p class="small">Situatie: <b>${e.ext==="pptx"? "Mijn favoriete film: The Hunger Games" : esc(e.titel)}</b>. ${e.ext==="pptx"? "Jouw getallen en volgorde zijn" : "Jouw cijfers zijn"} anders dan die van je klasgenoten. Werk dus altijd in <b>je eigen</b> bestand.</p>
+      <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}.${e.ext}" download="${esc(dlName)}">Download mijn opgave</a>${extra}</div>
+      <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>${PROG[t.prog]} › Remediëring</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
+    <div class="sec"><h3>2 · Opdracht in ${PROG[t.prog]}</h3>
+      <ol class="olist">${taken.map(s2=>`<li>${s2}</li>`).join("")}</ol>
+      ${hulp && e.opdracht && e.opdracht.length? `<details class="help" open><summary>Uitleg: zo doe je het</summary><ol class="steps">${e.steps.map(s2=>`<li>${sub(s2)}</li>`).join("")}</ol></details>` : ""}</div>
+    <div class="sec"><h3>3 · Laad je bestand op en lees de feedback</h3>
+      <p class="small">Sla je bestand op in ${PROG[t.prog]} (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies het hieronder. De site kijkt je echte bestand na. Je mag verbeteren en opnieuw opladen. Indienen kan vanaf <b>${PAS}/10</b> of na <b>${MAXPOGING}</b> pogingen.</p>
       <label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span>
         <input type="file" id="up" accept=".${e.ext}" hidden></label>
-      <div id="res">${resHTML(e)}</div>
-      ${klaar(s)? finishHTML(e) : ""}
-    </div></section>`;
+      <div id="res">${resHTML(e)}</div></div>
+    ${uitlegHTML(e)}
+    ${indienHTML(e)}
+  </section>`;
+}
+function uitlegHTML(e){
+  const s=S.ex[e.id]||{}; if(s.doorgang) return "";
+  return `<div class="sec"><h3>4 · Leg uit in je eigen woorden</h3>
+    <label class="f">${esc(e.vraag)}<textarea class="txt" id="uitleg" rows="3" spellcheck="true" ${s.rcode? "readonly" : ""} placeholder="Typ hier zelf je uitleg. Plakken werkt hier niet.">${esc(s.uitleg||"")}</textarea></label>
+    <span class="muted small" id="wc"></span><div class="warn" id="pastewarn" hidden>Plakken werkt hier niet: typ je uitleg zelf. Je leerkracht ziet dat je probeerde te plakken.</div></div>`;
+}
+function indienHTML(e){
+  const s=S.ex[e.id]||{}; if(s.doorgang) return "";
+  if(!s.rcode){
+    const ok=klaar(s);
+    return `<div class="sec"><h3>5 · Indienen via Forms</h3>
+      ${ok? `<p class="small">Je bestand is klaar om in te dienen. Schrijf eerst je uitleg (stap 4, minstens 12 woorden) en maak dan je resultaatcode.</p>` : `<p class="small">Je kunt nog niet indienen: laad je bestand op (stap 3) tot je ${PAS}/10 haalt of ${MAXPOGING} pogingen deed, en schrijf je uitleg (minstens 12 woorden).</p>`}
+      <div class="row"><button class="btn small" id="b-code" ${ok? "" : "disabled"}>Maak mijn resultaatcode</button></div><div class="err" id="err-u"></div></div>`; }
+  const formsOk = !!FORMS.url;
+  return `<div class="sec"><h3>5 · Indienen via Forms</h3><div class="lockbox">
+    <span>Jouw resultaatcode:</span><span class="codeout" id="rcode">${esc(s.rcode)}</span>
+    <ol class="steps small"><li>Klik op <b>Open Forms</b>. Je code wordt meteen gekopieerd.</li><li>Plak je code (Ctrl+V) bij <b>Resultaatcode</b>. Klik daarna hier op <b>Kopieer mijn uitleg</b> en plak die bij <b>Uitleg</b>.</li><li>Voeg je bestand <code>${esc(fileName(e))}</code> toe en klik op <b>Verzenden</b>.</li><li>Forms toont dan een woord. Typ dat woord hieronder.</li></ol>
+    <div class="row">${formsOk? `<a class="btn small" id="b-forms" href="${esc(FORMS.url)}" target="_blank" rel="noopener">Open Forms</a>` : `<span class="warn">Je leerkracht heeft het formulier nog niet gekoppeld.</span>`}<button class="btn ghost small" id="b-cu">Kopieer mijn uitleg</button><button class="btn ghost small" id="b-cc">Kopieer code</button></div>
+    ${isDone(s)? `<p class="tag" style="justify-self:start">Ingediend ✓</p>` : `<form id="f-w" class="row"><input class="txt" id="in-w" placeholder="Het woord uit Forms" style="max-width:240px" autocomplete="off"><button class="btn small" type="submit">${FORMS.woord? "Volgende oefening" : "Volgende oefening (test)"}</button></form><div class="err" id="err-w"></div>`}
+  </div></div>`;
 }
 function resHTML(e){
   const s=S.ex[e.id]||{}, R=CHK[e.id];
@@ -292,21 +368,6 @@ function resHTML(e){
               left>0? `Verbeter je bestand, bewaar het opnieuw en upload het nog eens. ${left===1? "Nog 1 poging" : "Nog "+left+" pogingen"} voor je sowieso verder mag.` : `Je mag nu verder. Je beste score (${fmt(s.best)}/10) telt. Lees de tips goed: ze helpen je bij de volgende oefening.`;
   return `<div class="res ${bad.length? (sc>=PAS?"good":"bad") : "good"}" role="status"><div class="score">${ring(sc)}<div><b>${fmt(sc)} / 10${bad.length? ` · nog ${bad.length} fout${bad.length>1?"en":""}` : " · alles juist!"}</b><br><span class="muted small">${R? esc(R.name)+" · " : ""}poging ${s.tries} · beste score ${fmt(s.best)}/10</span><br><span class="small">${msg}</span></div></div>
     <ul>${list.map(r=>`<li class="${r.ok?"ok":"no"}"><span class="i">${r.ok?"✓":"✗"}</span><span>${esc(r.t)}${r.tip? `<span class="tip">Tip: ${esc(r.tip)}</span>` : ""}</span></li>`).join("")}</ul></div>`;
-}
-function finishHTML(e){
-  const s=S.ex[e.id];
-  if(s.doorgang) return "";
-  if(!s.rcode) return `<div class="lockbox"><b>3. Leg uit in je eigen woorden</b>
-    <label class="f">${esc(e.vraag)}<textarea class="txt" id="uitleg" rows="3" spellcheck="true" placeholder="Typ hier zelf je uitleg (minstens 12 woorden). Plakken kan niet.">${esc(s.uitleg||"")}</textarea></label>
-    <span class="muted small" id="wc"></span><div class="warn" id="pastewarn" hidden>Plakken werkt hier niet: typ je uitleg zelf. Je leerkracht ziet dat je probeerde te plakken.</div>
-    <div class="row"><button class="btn small" id="b-code">Maak mijn resultaatcode</button></div><div class="err" id="err-u"></div></div>`;
-  const formsOk = !!FORMS.url;
-  return `<div class="lockbox"><b>4. Stuur je oefening naar je leerkracht</b>
-    <span>Jouw resultaatcode:</span><span class="codeout" id="rcode">${esc(s.rcode)}</span>
-    <ol class="steps small"><li>Klik op <b>Open Forms</b>. Je code wordt meteen gekopieerd.</li><li>Plak je code (Ctrl+V) bij <b>Resultaatcode</b>. Klik daarna hier op <b>Kopieer mijn uitleg</b> en plak die bij <b>Uitleg</b>.</li><li>Voeg je bestand <code>${esc(fileName(e))}</code> toe en klik op <b>Verzenden</b>.</li><li>Forms toont dan een woord. Typ dat woord hieronder.</li></ol>
-    <div class="row">${formsOk? `<a class="btn small" id="b-forms" href="${esc(FORMS.url)}" target="_blank" rel="noopener">Open Forms</a>` : `<span class="warn">Je leerkracht heeft het formulier nog niet gekoppeld.</span>`}<button class="btn ghost small" id="b-cu">Kopieer mijn uitleg</button><button class="btn ghost small" id="b-cc">Kopieer code</button></div>
-    ${isDone(s)? `<p class="tag" style="justify-self:start">Doorgestuurd ✓</p>` : `<form id="f-w" class="row"><input class="txt" id="in-w" placeholder="Het woord uit Forms" style="max-width:240px" autocomplete="off"><button class="btn small" type="submit">${FORMS.woord? "Volgende oefening" : "Volgende oefening (test)"}</button></form><div class="err" id="err-w"></div>`}
-  </div>`;
 }
 function loginCard(){
   return `<section class="card"><h2 style="font-size:1.45rem;font-weight:600">Start je remediëring</h2>
@@ -345,12 +406,12 @@ function bindMain(){
   drop.addEventListener("dragleave", ()=>drop.classList.remove("over"));
   drop.addEventListener("drop", ev=>{ ev.preventDefault(); drop.classList.remove("over"); const f=ev.dataTransfer.files[0]; if(f) upload(e, f); });
   const ta=$("#uitleg");
-  if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden`; };
+  if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden${n<12? " · nog minstens "+(12-n) : " ✓"}`; };
     wc(); ta.addEventListener("keydown", ev=>{ if(ev.key.length===1 || ev.key==="Backspace") s.keys=(s.keys||0)+1; });
     const block = ev=>{ ev.preventDefault(); s.pasted=(s.pasted||0)+1; $("#pastewarn").hidden=false; save(); };
     ta.addEventListener("paste", block); ta.addEventListener("drop", block);
     ta.addEventListener("input", ()=>{ s.uitleg=ta.value; wc(); save(); });
-    $("#b-code").addEventListener("click", ()=>{ const u=ta.value.trim(), n=u.split(/\s+/).filter(Boolean).length;
+    const bc=$("#b-code"); if(bc) bc.addEventListener("click", ()=>{ const u=ta.value.trim(), n=u.split(/\s+/).filter(Boolean).length;
       if(n<12){ $("#err-u").textContent="Schrijf minstens 12 woorden, in je eigen woorden."; return; }
       if(/^(.)\1+$/.test(u.replace(/\s/g,"")) || new Set(u.toLowerCase().split(/\s+/)).size<6){ $("#err-u").textContent="Schrijf een echte uitleg."; return; }
       s.uitleg=u; finishCode(e); save(); render(); }); }
