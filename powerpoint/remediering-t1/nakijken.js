@@ -33,7 +33,7 @@ function relPath(base, target){ if(target.startsWith("/")) return target.slice(1
 function rels(F, path){ const p=path.split("/"), f=p.pop(), r=xml(F[[...p,"_rels",f+".rels"].join("/")]), o={};
   all(r,"Relationship").forEach(x=>o[at(x,"Id")]= at(x,"TargetMode")==="External"? {ext:at(x,"Target")} : relPath(path, at(x,"Target"))); return o; }
 const item = (ok, t, fout, tip, w=2) => ({ok, t: ok? t : t + (fout? " – " + fout : ""), tip: ok? "" : (tip||""), w});
-
+ 
 /* ---------- documenteigenschappen (voor de AI- en kopiecontrole) ---------- */
 function props(F){
   const core=xml(F["docProps/core.xml"]), app=xml(F["docProps/app.xml"]), cus=xml(F["docProps/custom.xml"]);
@@ -41,7 +41,7 @@ function props(F){
   const mark = all(cus,"property").filter(p=>at(p,"name")==="oefenhoek").map(p=>p.textContent.trim())[0] || "";
   return { lastBy:t(core,"lastModifiedBy"), creator:t(core,"creator"), modified:t(core,"modified"), app:t(app,"Application"), totalTime: t(app,"TotalTime")===""? null : +t(app,"TotalTime"), mark };
 }
-
+ 
 /* =====================================================================  EXCEL  */
 const colNum = s => [...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
 const colName = n => { let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
@@ -119,7 +119,7 @@ function fitCheck(D, col, r1, r2){ const w=colW(D,col); let worst=null, need=0;
     const num=typeof c.v==="number", len=dispLen(D,ref), req = num? len*0.95+0.3 : len*(sty(D,ref).font.b? 0.98 : 0.86);
     if(req>w && req-w > (need)){ need=req-w; worst={ref, text: num? null : String(c.v), num}; } }
   return worst; }
-
+ 
 /* basis die in elke Excel-oefening terugkomt */
 function basisX(M, B, alt){
   const res=[]; const D = W(M,B.sheet) || (alt? W(M,alt) : null); if(!D) return missing(alt||B.sheet).map(x=>({...x,w:1}));
@@ -185,7 +185,7 @@ function footerParts(f){ const sec={L:"",C:"",R:""}; let cur="C"; f=f||"";
 const plainHF = s => s.replace(/&"[^"]*"/g,"").replace(/&\d+/g,"").replace(/&[A-Z]/g,"").trim();
 function fontOk9(sec){ return Object.values(sec).filter(x=>x.trim()).every(x=>{ const m=x.match(/&(\d+)/); return m && +m[1]===9; }); }
 function numbersIn(M){ const s=new Set(); for(const sh of M.sheets){ if(sh.kind!=="ws") continue; const D=sheetData(M,sh); for(const c of Object.values(D.cells)) if(typeof c.v==="number" && !c.f) s.add(Math.round(c.v*1000)/1000); else if(typeof c.v==="string") s.add(c.v); } return s; }
-
+ 
 /* ---------- controles per Excel-oefening ---------- */
 const fnTip = fn => ({SUM:"=SOM(eerste:laatste)", MAX:"=MAX(bereik)", MIN:"=MIN(bereik)", AVERAGE:"=GEMIDDELDE(bereik)", COUNT:"=AANTAL(bereik)", COUNTA:"=AANTALARG(bereik)"})[fn];
 function funcCheck(D, ref, fn, rng, label){
@@ -402,7 +402,7 @@ function footCheck(M,p){ const res=[];
     if(p.landscape) res.push(item(D.orient==="landscape", `${pre}afdrukstand liggend`, "", "Pagina-indeling › Afdrukstand › Liggend."));
   }
   return res; }
-
+ 
 /* =====================================================================  POWERPOINT  */
 function pmodel(F){
   const pp="ppt/presentation.xml", pd=xml(F[pp]), pr=rels(F,pp);
@@ -485,14 +485,15 @@ const P_ = {
    res.push(item(!pics.length, "De poster staat niet als gewone foto op de dia's", `op dia ${pics.join(", ")} staat een grote foto`, "Verwijder de foto: een achtergrond voeg je in via Achtergrond opmaken.", 1));
    return res; },
  ONT2(P,p){ const s=P.slides[0], res=[];
-   const r=s.shapes.find(x=>!x.ph && !x.txBox && x.geom==="rect" && x.cx>=P.w*0.95 && x.y>=P.h*0.35);
-   res.push(item(!!r, "Onderaan een rechthoek over de volle breedte", s.shapes.some(x=>!x.ph&&!x.txBox&&x.geom==="rect")? "de rechthoek is niet zo breed als de dia of staat niet onderaan" : "geen rechthoek gevonden", "Invoegen › Vormen › Rechthoek › Vormopmaak › Breedte 33,87 cm, en zet ze onderaan."));
-   const t=s.shapes.find(x=>/hunger\s*games/i.test(x.text));
-   res.push(item(!!t, "Een tekstvak met THE HUNGER GAMES", "", "Invoegen › Tekstvak en typ THE HUNGER GAMES."));
-   const vn=norm(VOORNAAM), g=s.shapes.find(x=>/gemaakt door/i.test(x.text));
-   res.push(item(!!g && !!vn && new RegExp("gemaakt door\\s*:?\\s*"+vn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(norm(g.text)), "Regel 2: Gemaakt door: jouw voornaam", g? `nu '${g.text.split("\n").pop()}'` : "", "Typ op regel 2: Gemaakt door: en je voornaam."));
-   res.push(item(!!t && t.paras.filter(q=>q.text.trim()).every(q=>q.algn==="ctr"), "De tekst is gecentreerd", "", "Selecteer de tekst › Start › Centreren."));
-   res.push(item(!!t && Math.abs(t.x+t.cx/2-P.w/2)<P.w*0.03, "Het tekstvak staat horizontaal in het midden", "", "Vormopmaak › Uitlijnen › Horizontaal centreren.", 1));
+   const rs=s.shapes.filter(x=>!x.ph && !x.txBox && x.geom==="rect"), r=rs.find(x=>x.cx>=P.w*0.95 && x.y>=P.h*0.35);
+   res.push(item(!!r, "Onderaan een rechthoek over de volle breedte", rs.length? "de rechthoek is niet zo breed als de dia of staat niet onderaan" : "geen rechthoek gevonden", "Invoegen › Vormen › Rechthoek › Vormopmaak › Breedte 33,87 cm, en zet ze onderaan."));
+   const tb=s.shapes.find(x=>x.txBox && /hunger\s*games/i.test(x.text));
+   res.push(item(!!r && /hunger\s*games/i.test(r.text), "THE HUNGER GAMES staat in de rechthoek zelf", tb? "de tekst staat in een apart tekstvak" : "", "Klik op de rechthoek en typ: een vorm heeft zelf plaats voor tekst. Verwijder het aparte tekstvak."));
+   const vn=norm(VOORNAAM), g=r && /gemaakt door/i.test(r.text)? r : s.shapes.find(x=>/gemaakt door/i.test(x.text));
+   res.push(item(!!g && g===r && !!vn && new RegExp("gemaakt door\\s*:?\\s*"+vn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(norm(g.text)), "Regel 2 in de rechthoek: Gemaakt door: jouw voornaam", g? (g!==r? "staat niet in de rechthoek" : `nu '${g.text.split("\n").pop()}'`) : "", "Typ op regel 2 in de rechthoek: Gemaakt door: en je voornaam."));
+   res.push(item(!!r && r.paras.filter(q=>q.text.trim()).length>0 && r.paras.filter(q=>q.text.trim()).every(q=>q.algn==="ctr"), "De tekst is gecentreerd", "", "Selecteer de tekst › Start › Centreren."));
+   const t1=r && r.paras.find(q=>/hunger\s*games/i.test(q.text)), sz=t1? t1.runs.filter(x=>x.t.trim()).map(x=>+(at(x.rPr,"sz")||1800)) : [];
+   res.push(item(sz.length && sz.every(v=>v>=4000), "THE HUNGER GAMES is minstens 40 pt", sz.length? `nu ${Math.min(...sz)/100} pt` : "", "Selecteer de titel › tekengrootte 40 of meer.", 1));
    return res; },
  ONT3(P,p){ const s=P.slides[0], res=[], sh=s.shapes;
    const m=sh.find(x=>x.cust && !x.ph);
@@ -643,7 +644,7 @@ function animCheck(P,p){ const s=P.slides[p.slide-1], res=[]; if(!s) return [ite
     res.push(item(ok, `Animatie ${i+1}: ${lab} – ${name[kind]}`, !a? "ontbreekt" : a.spid!==tgt? "staat op een ander object of in een andere volgorde" : `gevonden: ${found}`, kind==="circleout"? "Animaties › Vorm › Effectopties › Cirkel en Uit." : kind==="teeter"? "Klik op de foto › Animatie toevoegen › Nadruk › Wankelen." : `Animaties › ${name[kind]} (klik op Meer ▾ of Meer ingangseffecten).`, 1.5)); });
   const notAfter=A.map((a,i)=>a.nodes.every(n=>n==="afterEffect")? 0 : i+1).filter(Boolean);
   res.push(item(A.length && !notAfter.length, "Alles start Na vorige", `nog niet bij animatie ${notAfter.join(", ")}`, "Klik op de animatie › Begin: Na vorige.")); return res; }
-
+ 
 /* ---------- algemeen ---------- */
 async function check(file, ex, expectName, variantOf){
   const res=[], nm=file.name, ext=ex.ext;
@@ -675,3 +676,4 @@ async function check(file, ex, expectName, variantOf){
 }
 return { check, norm };
 })();
+ 
