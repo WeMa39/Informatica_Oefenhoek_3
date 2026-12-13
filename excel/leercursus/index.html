@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leercursus Excel · Oefenhoek 3de jaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;700&display=swap">
+<style>
+
+:root{
+  --bg:#FFFFFF; --soft:#F6F5FC; --band:#E9E7FB; --ink:#1C1B3A; --muted:#55546E; --line:#E2E0EE;
+  --acc:#5B3FC8; --acc-soft:#EEEAFE; --excel:#1D7A46; --ok:#1D7A46; --ok-soft:#E6F4EC; --no:#B53A3A; --no-soft:#FBECEC; --teal:#0B7676;
+  --on:#FFFFFF; --focus:#FFD23F;
+  --display:"Fredoka","Segoe UI",system-ui,sans-serif; --body:"Lexend","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13122A; --soft:#1C1B3A; --band:#25224A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52;
+  --acc:#B3A2FF; --acc-soft:#2C2758; --excel:#6FD39A; --ok:#6FD39A; --ok-soft:#163A28; --no:#FF9C9C; --no-soft:#3E1D24; --teal:#5FD1D1;
+  --on:#13122A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13122A; --soft:#1C1B3A; --band:#25224A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52;
+  --acc:#B3A2FF; --acc-soft:#2C2758; --excel:#6FD39A; --ok:#6FD39A; --ok-soft:#163A28; --no:#FF9C9C; --no-soft:#3E1D24; --teal:#5FD1D1;
+  --on:#13122A; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+b{font-weight:700}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.in{max-width:920px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header.band{background:var(--band);padding:18px 0 26px}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--ink);text-decoration:none;font-weight:500;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:999px;padding:5px 14px;font-size:.92rem}
+.hrow{display:flex;align-items:center;gap:16px;margin-top:18px}
+.hico{flex:none;width:60px;height:60px;border-radius:18px;background:var(--bg);color:var(--teal);display:grid;place-items:center}
+.hico svg{width:36px;height:36px}
+.kick{font-size:.88rem;color:var(--muted);font-weight:500}
+h1{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:600}
+main{padding:26px 0 48px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--on);font:700 .95rem var(--body);border:2px solid var(--acc);border-radius:12px;padding:9px 16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.small{padding:7px 13px;font-size:.9rem}
+.btn[disabled]{opacity:.5;cursor:default}
+.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.92rem}
+.txt{font:16px var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.txt:focus{border-color:var(--acc);outline:none}
+.login{display:grid;grid-template-columns:1.4fr .6fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+.err{color:var(--no);font-weight:500;margin-top:8px;min-height:1.2em}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.who h2{font-size:1.45rem;font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--soft);border-radius:14px;padding:8px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--display);font-size:1.35rem;font-weight:600}
+.stat span{font-size:.82rem;color:var(--muted)}
+.how{margin:14px 0 0;padding-left:1.3em;display:grid;gap:4px}
+.rules{margin-top:12px;background:var(--acc-soft);border-radius:14px;padding:10px 14px;font-size:.92rem}
+details.ex{border:2px solid var(--line);border-radius:18px;background:var(--bg)}
+details.ex[open]{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+details.ex.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+details.ex>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px}
+details.ex>summary::-webkit-details-marker{display:none}
+.nr{flex:none;width:38px;height:38px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font:600 1.1rem var(--display)}
+details.ex.ok .nr{background:var(--ok-soft);color:var(--ok)}
+.sum{flex:1;display:flex;flex-direction:column}
+.sum h3{font-size:1.15rem;font-weight:600}
+.sum small{color:var(--muted)}
+.pts{flex:none;font:600 1rem var(--display);color:var(--muted)}
+details.ex.ok .pts{color:var(--ok)}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}
+details.ex[open] .chev{transform:rotate(90deg)}
+.body{padding:0 18px 18px 70px;display:flex;flex-direction:column;gap:10px}
+.must{background:var(--soft);border-radius:12px;padding:10px 14px}
+.lab{font:600 1rem var(--display);margin-top:6px}
+.save{font-size:.9rem;color:var(--muted)}
+.save code{font:600 .9rem ui-monospace,Consolas,monospace;color:var(--ink);background:var(--soft);padding:1px 6px;border-radius:6px;word-break:break-all}
+ol.steps{margin:0;padding-left:1.3em;display:grid;gap:5px}
+ol.steps li::marker{color:var(--acc);font-weight:700}
+.k{font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft)}
+.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.res{border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}
+.res.good{background:var(--ok-soft)}
+.res.bad{background:var(--no-soft)}
+.res ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.res li{display:grid;grid-template-columns:20px 1fr;gap:6px}
+.res li.ok{color:var(--muted)}
+.res li .i{font-weight:700}
+.res li.ok .i{color:var(--ok)}
+.res li.no .i{color:var(--no)}
+.tries{font-size:.9rem;color:var(--muted)}
+.done{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.teacher{border-style:dashed}
+.teacher table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+.teacher td,.teacher th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:600}
+@media (max-width:700px){.login{grid-template-columns:1fr 1fr}.login .f:first-child{grid-column:1/-1}.login .btn{grid-column:1/-1}.body{padding:0 14px 16px}}
+
+/* ---------- leercursus ---------- */
+:root{--u:#1D7A46;--u-soft:#E6F4EC;--o:#9A6A00;--o-soft:#FFF4D6;--t:#B5426B;--t-soft:#FBE8EF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--u:#6FD39A;--u-soft:#163A28;--o:#F2C14E;--o-soft:#3A3016;--t:#FF9EC0;--t-soft:#3E1D2C}}
+.small{font-size:.88rem}
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.prog .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.other{margin-top:12px}.other summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kind{border-radius:14px;padding:10px 14px;font-size:.88rem;display:grid;gap:2px}
+.kind b{font:600 1rem var(--display)}
+.kind.u{background:var(--u-soft)}.kind.u b{color:var(--u)}.kind.o{background:var(--o-soft)}.kind.o b{color:var(--o)}.kind.t{background:var(--t-soft)}.kind.t b{color:var(--t)}
+.chap{border:2px solid var(--line);border-radius:18px;background:var(--bg)}
+.chap>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.chap>summary::-webkit-details-marker{display:none}
+.chap .hn{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font:600 1.2rem var(--display)}
+.chap.ok .hn{background:var(--ok-soft);color:var(--ok)}
+.chap .hs{flex:1;display:flex;flex-direction:column}.chap .hs h3{font:600 1.15rem var(--display)}.chap .hs small{color:var(--muted)}
+.chap .cnt{flex:none;font:600 .95rem var(--display);color:var(--muted)}
+.chap .chev{flex:none;transition:transform .2s;color:var(--muted)}.chap[open] .chev{transform:rotate(90deg)}
+.chap .cb{padding:0 18px 16px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tc{text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg);font-size:.86rem;position:relative}
+.tc b{font:600 .95rem var(--body);line-height:1.3}
+.tc .stt{font-size:.82rem;font-weight:500}.tc .btn{align-self:flex-start;margin-top:4px}
+.tc.done{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tc.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tc.lock{opacity:.55}.tc.sel{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.kb{align-self:flex-start;font:600 .74rem var(--body);border-radius:999px;padding:1px 9px;text-transform:uppercase;letter-spacing:.04em}
+.kb.u{background:var(--u-soft);color:var(--u)}.kb.o{background:var(--o-soft);color:var(--o)}.kb.t{background:var(--t-soft);color:var(--t)}
+.lsbtn{margin-top:10px}
+.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font:600 1rem var(--display);border-radius:10px;padding:4px 12px}
+.badge.u{background:var(--u);color:#fff}.badge.o{background:#E0A526;color:#2B2108}.badge.t{background:var(--t);color:#fff}
+.extitle{font:600 1.5rem var(--display);margin:8px 0 6px;line-height:1.2}
+.mode{border-left:4px solid;border-radius:10px;padding:10px 14px;font-size:.9rem;margin-bottom:6px}
+.mode.u{border-color:var(--u);background:var(--u-soft)}.mode.o{border-color:#E0A526;background:var(--o-soft)}.mode.t{border-color:var(--t);background:var(--t-soft)}
+.sec{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;display:grid;gap:10px}
+.sec h3{font:600 1.05rem var(--display);margin:0}
+.dlbox{background:var(--acc-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.olist{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;gap:6px}
+.olist>li{counter-increment:o;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 8px 40px;position:relative;font-size:.93rem}
+.olist>li::before{content:counter(o) ".";position:absolute;left:12px;top:8px;font:600 .95rem var(--display);color:var(--acc)}
+.hoe{margin-top:6px;background:var(--u-soft);border-radius:8px;padding:6px 10px;font-size:.87rem}
+.hoe b:first-child{color:var(--u)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.8rem;background:var(--bg)}
+.score{display:flex;align-items:center;gap:14px}
+.ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem var(--display)}
+.ring span{background:var(--bg);width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.tip{display:block;color:var(--muted);font-size:.88rem}
+.lockbox{background:var(--acc-soft);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.codeout{font:700 1.05rem ui-monospace,Consolas,monospace;background:var(--bg);border:2px dashed var(--acc);border-radius:10px;padding:8px 12px;letter-spacing:.04em;word-break:break-all}
+textarea.txt{resize:vertical;min-height:84px;line-height:1.45}
+.warn{background:var(--no-soft);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:.9rem}
+details.help{border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+details.help>summary{cursor:pointer;font-weight:600}
+.flagtbl td:first-child{font:700 1rem ui-monospace,Consolas,monospace;width:34px}
+.sech{font:600 1.45rem var(--display);margin:10px 0 0}
+/* leerstof */
+.les{border:2px solid color-mix(in srgb,var(--u) 35%,var(--line));border-radius:16px;padding:14px 18px;display:grid;gap:10px;background:var(--bg)}
+.les+.les{margin-top:10px}
+.les h4{font:600 1.15rem var(--display);color:var(--u);display:flex;gap:8px;align-items:center}
+.les h4 .ln{background:var(--u-soft);border-radius:8px;padding:1px 8px;font-size:.9rem}
+.les p,.les li{font-size:.94rem}
+.les ul,.les ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.les h5{font:600 1rem var(--display);margin:4px 0 0}
+.path{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
+.path span{background:var(--soft);border:1.5px solid var(--line);border-radius:7px;padding:0 7px;font-size:.84rem;font-weight:500;white-space:nowrap}
+.path i{font-style:normal;color:var(--muted);font-weight:700}
+.letop{border-left:4px solid #E0A526;background:var(--o-soft);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.goed{border-left:4px solid var(--u);background:var(--u-soft);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.vb{font:600 .92rem ui-monospace,Consolas,monospace;background:var(--soft);border-radius:6px;padding:1px 6px}
+.dt{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:.93rem}.dt dt{font-weight:700}.dt dd{margin:0}
+table.xl{border-collapse:collapse;font:13px "Segoe UI",Calibri,Arial,sans-serif;background:#fff;color:#111;align-self:start}
+table.xl th{background:#F2F2F2;color:#555;font-weight:400;border:1px solid #D4D4D4;padding:1px 8px;text-align:center;min-width:26px}
+table.xl td{border:1px solid #E1E1E1;padding:2px 8px;min-width:64px;height:20px;white-space:nowrap}
+table.xl td.sel{outline:2px solid #217346;outline-offset:-2px;background:#E8F2EC}
+table.xl td.rng{background:#E8F2EC}
+table.xl td.r{text-align:right}table.xl td.c{text-align:center}table.xl td.b{font-weight:700}table.xl td.h{background:#D9D2F5;font-weight:700}
+table.xl td.fill{position:relative}table.xl td.fill::after{content:"";position:absolute;right:-4px;bottom:-4px;width:7px;height:7px;background:#217346;border:1.5px solid #fff}
+.xlwrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.xlcap{font-size:.82rem;color:var(--muted);margin-top:3px}
+.fbar{display:flex;gap:0;font:13px "Segoe UI",Calibri,Arial,sans-serif;border:1px solid #D4D4D4;background:#fff;color:#111;max-width:420px}
+.fbar span{padding:2px 8px;border-right:1px solid #D4D4D4}.fbar span:first-child{min-width:54px}.fbar span:nth-child(2){color:#777}
+.tabs{display:flex;gap:2px;font:13px "Segoe UI",Calibri,Arial,sans-serif;background:#F2F2F2;padding:3px 6px;border:1px solid #D4D4D4;color:#111;max-width:420px}
+.tabs span{padding:2px 12px;background:#fff;border:1px solid #D4D4D4}.tabs span.on{color:#217346;font-weight:700;border-bottom:2px solid #217346}.tabs span.plus{background:none;border:0;font-weight:700}
+@media (max-width:700px){.kinds{grid-template-columns:1fr}.chap .cb{padding:0 12px 14px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <a class="back" href="../">← Excel</a>
+    <div class="hrow"><div class="hico" aria-hidden="true" style="color:var(--excel)"><svg viewBox="0 0 40 40"><path d="M6 9c5-2 10-2 14 1 4-3 9-3 14-1v22c-5-2-10-2-14 1-4-3-9-3-14-1z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 10v22" stroke="currentColor" stroke-width="3"/></svg></div>
+      <div><span class="kick">Excel · 3de jaar</span><h1>Leercursus Excel</h1></div></div>
+  </div>
+</header>
+<main class="in" id="app"></main>
+<script src="oefeningen.js"></script>
+<script src="nakijken.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   INSTELLINGEN
+   ===================================================================== */
+const PAS = 7;          // uitleg- en oefenoefeningen: indienen vanaf deze score (op 10) ...
+const MAXPOGING = 3;    // ... of na zoveel pogingen
+const TESTPOGING = 2;   // een test mag je zoveel keer opladen (je ziet enkel je score)
+const MIN_MINUTEN = 3;  // sneller klaar dan dit (na het downloaden) = signaal S
+// Microsoft Forms: url = de link om het formulier in te vullen. woord = de code van het woord dat Forms toont na het verzenden
+// (maak die code op deze pagina met ?leerkracht › Forms-woord). Laat url leeg zolang het formulier er nog niet is.
+const FORMS = { url:"", woord:"" };
+/* ===================================================================== */
+
+const {H, LES, OEF} = CURSUS;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const LEERKRACHT = new URLSearchParams(location.search).has("leerkracht");
+const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+function hash(s){ let h=5381; for(const c of s) h=((h*33) ^ c.charCodeAt(0)) >>> 0; return h; }
+const b36 = (n, w) => n.toString(36).toUpperCase().padStart(w,"0");
+const norm = NK.norm;
+const KIND = {uitleg:["u","Uitleg"], oefen:["o","Oefenen"], test:["t","Test"]};
+const kk = e => KIND[e.soort][0];
+
+/* ---------- codes ---------- */
+const resCheck = (name, klas, body) => b36(hash("lcres|"+norm(name)+"|"+norm(klas).replace(/\s/g,"")+"|"+body) % 1679616, 4);
+const progCheck = (name, n) => b36(hash("lcvg|"+norm(name)+"|"+n) % 46656, 3);
+const wordHash = w => b36(hash("lcwoord|"+norm(w).replace(/\s/g,"")) % 1679616, 4);
+const variantOf = (name, id) => hash(norm(name)+"|"+id) % 3;
+
+/* ---------- toestand (enkel op deze computer) ---------- */
+let S = { name:"", klas:"", ex:{}, author:"", sel:null, in:false };
+const last = store.get("lc:last") || {};
+if(last.name){ const p = store.get("lc:"+norm(last.name)) || {}; S = {...S, name:last.name, klas:last.klas||"", ...p, sel:null, in:true}; }
+function save(){ if(!S.name) return; store.set("lc:last", {name:S.name, klas:S.klas}); store.set("lc:"+norm(S.name), {ex:S.ex, author:S.author}); }
+const CHK = {};
+const X = id => S.ex[id] || (S.ex[id] = {});
+const isDone = x => !!x && (x.sent || x.elders);
+const nDone = () => { let n=0; for(const e of OEF){ if(isDone(S.ex[e.id])) n++; else break; } return n; };
+const klaar = (e, x) => !!x && (e.soort==="test"? (x.tries||0)>=1 : ((x.best||0)>=PAS || (x.tries||0)>=MAXPOGING));
+function fileName(e){ const kl=(S.klas||"klas").trim().replace(/\s+/g,""); return `${kl}_Excel_${e.id}_${S.name.trim().replace(/\s+/g,"_")}.xlsx`; }
+const fmt = n => String(n).replace(".",",");
+const label = e => `${KIND[e.soort][1]} ${e.nr}`;
+
+/* ---------- schermen ---------- */
+function render(){
+  if(!S.in){ app.innerHTML = loginCard() + (LEERKRACHT? teacherCard() : ""); bindLogin(); bindTeacher(); return; }
+  const n = nDone(), cur = OEF[n] || null;
+  let sel = S.sel && String(S.sel).startsWith("L:")? S.sel : (S.sel && OEF.findIndex(e=>e.id===S.sel) <= n? OEF.find(e=>e.id===S.sel) : null) || cur;
+  app.innerHTML = `<section class="card">
+    <div class="who"><div><span class="kick">${esc(S.klas)}</span><h2>Hoi ${esc(S.name.split(/\s+/)[0])}!</h2></div>
+      <button class="btn ghost small" id="b-out">Andere naam</button></div>
+    <div class="prog"><div class="bar"><i style="width:${Math.round(n/OEF.length*100)}%"></i></div><span>${n} van ${OEF.length} oefeningen ingediend</span></div>
+    <details class="other"><summary>Werk je op een andere computer verder?</summary>
+      <p class="muted small" style="margin:6px 0">Je werk wordt enkel bewaard op de computer waar je het maakte. Typ hier je <b>voortgangscode</b>: die krijg je na elke ingediende oefening. Je jongste code is: <b>${n? progCode(n) : "(nog geen)"}</b>. Schrijf ze op.</p>
+      <form id="f-vg" class="row"><input class="txt" id="in-vg" placeholder="VG-…" style="max-width:200px" autocomplete="off"><button class="btn small" type="submit">Ga verder</button></form><div class="err" id="err-vg"></div></details>
+  </section>
+  <div class="kinds">
+    <div class="kind u"><b>Uitleg</b>Lees de leerstof en volg de stappen. Je krijgt feedback en tips.</div>
+    <div class="kind o"><b>Oefenen</b>Zelf doen, zonder stappen. Je krijgt feedback en mag verbeteren.</div>
+    <div class="kind t"><b>Test</b>Toon wat je kan. Je mag ${TESTPOGING} keer opladen en ziet enkel je score.</div>
+  </div>
+  <h2 class="sech">De cursus</h2>
+  ${H.map(h=>chapHTML(h, n, cur, sel)).join("")}
+  ${typeof sel==="string"? lesAll(sel) : sel? exCard(sel) : `<section class="card"><h3>Alles klaar 🎉</h3><p class="muted" style="margin-top:6px">Je hebt de hele cursus gemaakt en ingediend. Goed gedaan!</p></section>`}
+  ${LEERKRACHT? teacherCard() : ""}`;
+  bindMain(sel); bindTeacher();
+}
+function chapHTML(h, n, cur, sel){
+  const ex = OEF.filter(e=>e.h===h.nr), d = ex.filter(e=>isDone(S.ex[e.id])).length;
+  const open = (cur && cur.h===h.nr) || (sel && typeof sel!=="string" && sel.h===h.nr) || sel==="L:"+h.nr;
+  return `<details class="chap${d===ex.length?" ok":""}" ${open? "open" : ""}><summary><span class="hn">${h.nr}</span><span class="hs"><h3>${esc(h.titel)}</h3><small>${esc(h.kort)}</small></span><span class="cnt">${d}/${ex.length}</span><span class="chev">▶</span></summary>
+    <div class="cb"><div class="tgrid">${ex.map(e=>tcard(e, cur, sel)).join("")}</div>
+    <button class="btn ghost small lsbtn" data-sel="L:${h.nr}">📖 Alle leerstof van hoofdstuk ${h.nr}</button></div></details>`;
+}
+function tcard(e, cur, sel){
+  const s=S.ex[e.id]||{}, k=kk(e), on=sel&&sel.id===e.id? " sel" : "";
+  const head=`<span class="kb ${k}">${KIND[e.soort][1]} ${e.nr}</span><b>${esc(e.titel)}</b>`;
+  if(isDone(s)) return `<div class="tc done${on}">${head}<span class="stt" style="color:var(--ok)">✓ ingediend${s.elders? " (andere computer)" : " · "+fmt(s.best)+"/10"}</span><button class="btn ghost small" data-sel="${e.id}">Bekijk</button></div>`;
+  if(cur && cur.id===e.id) return `<div class="tc now${on}">${head}<span class="stt">▶ ${s.tries? "nu bezig" : "nu aan de beurt"}</span><button class="btn small" data-sel="${e.id}">Ga verder</button></div>`;
+  return `<div class="tc lock">${head}<span class="stt">🔒 eerst de vorige indienen</span></div>`;
+}
+function lesHTML(id){ const L=LES[id]; if(!L) return ""; return `<div class="les"><h4><span class="ln">${esc(L.nr)}</span>${esc(L.titel)}</h4>${L.html}</div>`; }
+function lesAll(key){ const h=H.find(x=>"L:"+x.nr===key); const ids=Object.keys(LES).filter(k=>LES[k].h===h.nr);
+  return `<section class="card" id="excard"><div class="exhead"><span class="badge u">Leerstof</span><button class="btn ghost small" data-sel="">Terug naar mijn oefening</button></div>
+    <h2 class="extitle">Hoofdstuk ${h.nr}: ${esc(h.titel)}</h2><p class="muted">${esc(h.intro)}</p><div style="margin-top:12px">${ids.map(lesHTML).join("")}</div></section>`; }
+function exCard(e){
+  const s=X(e.id), k=kk(e), nm=fileName(e), v=variantOf(S.name, e.id), VV=(e.v&&e.v[v])||{};
+  const sub = str => String(str).replace(/\{(\w+)\}/g,(m,key)=> VV[key]!==undefined? esc(VV[key]) : m);
+  const extra = (e.extra||[]).map(([l,f])=>`<a class="btn ghost small" href="opgaven/${f.replace("{v}",v)}" download>${esc(l)}</a>`).join("");
+  const modes = {
+    uitleg:`<b>Uitleg-oefening.</b> Lees eerst de leerstof hieronder. Bij elke opdracht staat <b>hoe</b> je het doet. Na het opladen zie je wat juist is en krijg je tips. Indienen kan vanaf ${PAS}/10 of na ${MAXPOGING} pogingen.`,
+    oefen:`<b>Oefen-oefening.</b> Nu doe je het zelf, zonder stappen. Weet je het niet meer? Open de leerstof. Na het opladen krijg je feedback en mag je verbeteren. Indienen kan vanaf ${PAS}/10 of na ${MAXPOGING} pogingen.`,
+    test:`<b>Test.</b> Hier toon je wat je geleerd hebt. Je mag je bestand <b>${TESTPOGING} keer</b> opladen en je ziet enkel je score, niet wat er fout is. Pas na het indienen zie je de feedback.` };
+  const lesBlock = e.soort==="uitleg"? `<div class="sec"><h3>0 · Leerstof: lees dit eerst</h3>${e.les.map(lesHTML).join("")}</div>`
+                 : e.soort==="oefen"? `<details class="help" style="margin-top:12px"><summary>📖 Leerstof herhalen</summary><div style="margin-top:10px">${e.les.map(lesHTML).join("")}</div></details>` : "";
+  const taken = e.opdracht.map(o=>`<li>${sub(o.t)}${e.soort==="uitleg" && o.hoe? `<div class="hoe"><b>Zo doe je het:</b> ${sub(o.hoe)}</div>` : ""}</li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
+  const nst = e.soort==="test"? 4 : 5;
+  return `<section class="card ex" id="excard">
+    <div class="exhead"><span class="badge ${k}">${label(e)}</span><span class="muted small">Hoofdstuk ${e.h}: ${esc(H.find(h=>h.nr===e.h).titel)}</span></div>
+    <h2 class="extitle">${esc(e.titel)}</h2>
+    ${isDone(s)? `<p class="tag" style="justify-self:start;margin-bottom:8px">${s.elders? "op een andere computer ingediend" : "ingediend ✓"}</p>` : ""}
+    <div class="mode ${k}">${modes[e.soort]}</div>
+    ${lesBlock}
+    <div class="sec"><h3>1 · Jouw opgave</h3>
+      <p class="small">${sub(e.situatie)} Jouw cijfers zijn anders dan die van je klasgenoten: werk altijd in <b>je eigen</b> bestand.</p>
+      <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}.xlsx" download="Opgave_${e.id}.xlsx">Download mijn opgave</a>${extra}</div>
+      <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>Excel › Leercursus</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
+    <div class="sec"><h3>2 · Opdracht in Excel</h3><ol class="olist">${taken.join("")}</ol></div>
+    <div class="sec"><h3>3 · Laad je bestand op${e.soort==="test"? "" : " en lees de feedback"}</h3>
+      <p class="small">${e.soort==="test"? `Sla op (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies je bestand. Je mag <b>${TESTPOGING} keer</b> opladen. Je beste score telt.` : `Sla op (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies je bestand hieronder. De site kijkt je echte bestand na. Verbeter en laad opnieuw op zo vaak je wil.`}</p>
+      ${isDone(s) || (e.soort==="test" && (s.tries||0)>=TESTPOGING)? "" : `<label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span><input type="file" id="up" accept=".xlsx" hidden></label>`}
+      <div id="res">${resHTML(e)}</div></div>
+    ${e.soort==="test"? "" : uitlegHTML(e)}
+    ${indienHTML(e, nst)}
+  </section>`;
+}
+function uitlegHTML(e){
+  const s=S.ex[e.id]||{}; if(s.elders) return "";
+  return `<div class="sec"><h3>4 · Leg uit in je eigen woorden</h3>
+    <label class="f">${esc(e.vraag)}<textarea class="txt" id="uitleg" rows="3" spellcheck="true" ${s.rcode? "readonly" : ""} placeholder="Typ hier zelf je uitleg. Plakken werkt hier niet.">${esc(s.uitleg||"")}</textarea></label>
+    <span class="muted small" id="wc"></span><div class="warn" id="pastewarn" hidden>Plakken werkt hier niet: typ je uitleg zelf. Je leerkracht ziet dat je probeerde te plakken.</div></div>`;
+}
+function indienHTML(e, nst){
+  const s=S.ex[e.id]||{}; if(s.elders) return "";
+  const test = e.soort==="test";
+  if(!s.rcode){
+    const ok=klaar(e, s);
+    return `<div class="sec"><h3>${nst} · Indienen via Forms</h3>
+      ${ok? `<p class="small">${test? "Ben je tevreden met je score, of heb je al je pogingen gebruikt? Maak dan je resultaatcode." : "Je bestand is klaar om in te dienen. Schrijf eerst je uitleg (stap 4, minstens 12 woorden) en maak dan je resultaatcode."}</p>`
+          : `<p class="small">${test? "Laad eerst je bestand op (stap 3)." : `Je kunt nog niet indienen: laad je bestand op (stap 3) tot je ${PAS}/10 haalt of ${MAXPOGING} pogingen deed, en schrijf je uitleg (minstens 12 woorden).`}</p>`}
+      <div class="row"><button class="btn small" id="b-code" ${ok? "" : "disabled"}>Maak mijn resultaatcode</button></div><div class="err" id="err-u"></div></div>`; }
+  const formsOk = !!FORMS.url;
+  return `<div class="sec"><h3>${nst} · Indienen via Forms</h3><div class="lockbox">
+    <span>Jouw resultaatcode:</span><span class="codeout" id="rcode">${esc(s.rcode)}</span>
+    <ol class="steps small"><li>Klik op <b>Open Forms</b>. Je code wordt meteen gekopieerd.</li><li>Plak je code (Ctrl+V) bij <b>Resultaatcode</b>.${test? "" : " Klik daarna hier op <b>Kopieer mijn uitleg</b> en plak die bij <b>Uitleg</b>."}</li><li>Voeg je bestand <code>${esc(fileName(e))}</code> toe en klik op <b>Verzenden</b>.</li><li>Forms toont dan een woord. Typ dat woord hieronder.</li></ol>
+    <div class="row">${formsOk? `<a class="btn small" id="b-forms" href="${esc(FORMS.url)}" target="_blank" rel="noopener">Open Forms</a>` : `<span class="warn">Je leerkracht heeft het formulier nog niet gekoppeld.</span>`}${test? "" : `<button class="btn ghost small" id="b-cu">Kopieer mijn uitleg</button>`}<button class="btn ghost small" id="b-cc">Kopieer code</button></div>
+    ${isDone(s)? `<p class="tag" style="justify-self:start">Ingediend ✓ · voortgangscode: <b>${progCode(OEF.indexOf(e)+1)}</b></p>` : `<form id="f-w" class="row"><input class="txt" id="in-w" placeholder="Het woord uit Forms" style="max-width:240px" autocomplete="off"><button class="btn small" type="submit">${FORMS.woord? "Volgende oefening" : "Volgende oefening (test)"}</button></form><div class="err" id="err-w"></div>`}
+  </div></div>`;
+}
+function ring(v){ const pct=Math.max(0,Math.min(100,v*10)); const c= v>=PAS? "var(--ok)" : "var(--acc)"; return `<div class="ring" style="background:conic-gradient(${c} 0 ${pct}%,var(--line) 0)"><span>${fmt(v)}</span></div>`; }
+function resHTML(e){
+  const s=S.ex[e.id]||{}, R=CHK[e.id];
+  if(s.elders) return `<p class="muted">Deze oefening werd op een andere computer gemaakt.</p>`;
+  if(!s.tries) return "";
+  const list = R? R.res : (s.items||[]), bad = list.filter(r=>!r.ok), sc = R? R.score : s.last;
+  if(e.soort==="test" && !isDone(s)){
+    const left = TESTPOGING - s.tries;
+    return `<div class="res ${sc>=PAS?"good":"bad"}" role="status"><div class="score">${ring(sc)}<div><b>${fmt(sc)} / 10</b><br><span class="muted small">poging ${s.tries} van ${TESTPOGING} · beste score ${fmt(s.best)}/10</span><br>
+      <span class="small">${left>0? `Er ${bad.length===1? "is nog 1 onderdeel" : "zijn nog "+bad.length+" onderdelen"} niet juist. Kijk je werk zelf na met de opdracht en laad het nog eens op, of dien nu in.` : "Je pogingen zijn op. Dien je test nu in: daarna zie je wat er fout was."}</span></div></div></div>`;
+  }
+  const left = MAXPOGING - s.tries;
+  const msg = e.soort==="test"? "Dit was de feedback op je test." : (s.best||0)>=PAS? `Goed zo! ${bad.length? "Je mag nog verbeteren en opnieuw opladen, of hieronder indienen." : ""}` :
+              left>0? `Verbeter je bestand, bewaar het opnieuw en laad het nog eens op. ${left===1? "Nog 1 poging" : "Nog "+left+" pogingen"} voor je sowieso mag indienen.` : `Je mag nu indienen. Je beste score (${fmt(s.best)}/10) telt. Lees de tips goed: ze helpen je bij de volgende oefening.`;
+  return `<div class="res ${bad.length? (sc>=PAS?"good":"bad") : "good"}" role="status"><div class="score">${ring(sc)}<div><b>${fmt(sc)} / 10${bad.length? ` · nog ${bad.length} fout${bad.length>1?"en":""}` : " · alles juist!"}</b><br><span class="muted small">${R? esc(R.name)+" · " : ""}poging ${s.tries} · beste score ${fmt(s.best)}/10</span><br><span class="small">${msg}</span></div></div>
+    <ul>${list.map(r=>`<li class="${r.ok?"ok":"no"}"><span class="i">${r.ok?"✓":"✗"}</span><span>${r.n? `<b>${r.n}.</b> ` : ""}${esc(r.t)}${r.tip? `<span class="tip">Tip: ${esc(r.tip)}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+}
+const progCode = n => `VG-${n}-${progCheck(S.name, n)}`;
+function loginCard(){
+  return `<section class="card"><h2 style="font-size:1.45rem;font-weight:600">Start de leercursus</h2>
+    <p class="muted" style="margin-top:6px">In deze cursus leer je Excel van nul. Elk hoofdstuk start met <b>uitleg</b>, daarna <b>oefen</b> je en tot slot maak je een <b>test</b>. Typ je naam zoals je leerkracht die kent: je opgaven en resultaatcodes horen bij die naam.</p>
+    <form id="f-in" class="login" novalidate style="grid-template-columns:1.4fr .6fr auto">
+      <label class="f">Voornaam en achternaam<input class="txt" id="in-name" autocomplete="name" value="${esc(S.name)}" placeholder="bv. Lotte Peeters"></label>
+      <label class="f">Klas<input class="txt" id="in-klas" value="${esc(S.klas)}" placeholder="bv. 325"></label>
+      <button class="btn" type="submit">Start</button>
+    </form><div class="err" id="err-in" role="alert"></div></section>`;
+}
+function bindLogin(){
+  const f=$("#f-in"); if(!f) return;
+  f.addEventListener("submit", ev=>{ ev.preventDefault();
+    const name=$("#in-name").value.trim().replace(/\s+/g," "), klas=$("#in-klas").value.trim(), err=$("#err-in");
+    if(name.split(" ").length<2){ err.textContent="Typ je voornaam én achternaam."; return; }
+    if(!klas){ err.textContent="Typ je klas."; return; }
+    const prev = store.get("lc:"+norm(name)) || {};
+    S = { name, klas, ex: prev.ex||{}, author: prev.author||"", sel:null, in:true }; save(); render(); });
+}
+function bindMain(sel){
+  $("#b-out").addEventListener("click", ()=>{ S.in=false; render(); });
+  app.querySelectorAll("[data-sel]").forEach(b=>b.addEventListener("click", ev=>{ ev.preventDefault(); S.sel=b.dataset.sel||null; render(); const c=$("#excard"); if(c) c.scrollIntoView({behavior:"smooth", block:"start"}); }));
+  $("#f-vg").addEventListener("submit", ev=>{ ev.preventDefault(); const v=$("#in-vg").value.toUpperCase().replace(/\s/g,""), m=v.match(/^VG-?(\d+)-?([0-9A-Z]{3})$/);
+    if(!m || progCheck(S.name, +m[1])!==m[2] || +m[1]>OEF.length){ $("#err-vg").textContent="Die voortgangscode klopt niet (of hoort bij een andere naam)."; return; }
+    for(let i=0;i<+m[1];i++){ if(!isDone(S.ex[OEF[i].id])) X(OEF[i].id).elders=true; }
+    S.sel=null; save(); render(); });
+  if(!sel || typeof sel==="string") return; const e=sel, s=X(e.id);
+  const dl=$("#b-dl"); if(dl) dl.addEventListener("click", ()=>{ if(!s.dl){ s.dl=Date.now(); save(); } });
+  const up=$("#up"), drop=$("#drop");
+  if(up){ up.addEventListener("change", ()=>{ if(up.files[0]) upload(e, up.files[0]); });
+    drop.addEventListener("dragover", ev=>{ ev.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", ()=>drop.classList.remove("over"));
+    drop.addEventListener("drop", ev=>{ ev.preventDefault(); drop.classList.remove("over"); const f=ev.dataTransfer.files[0]; if(f) upload(e, f); }); }
+  const ta=$("#uitleg");
+  if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden${n<12? " · nog minstens "+(12-n) : " ✓"}`; };
+    wc(); ta.addEventListener("keydown", ev=>{ if(ev.key.length===1 || ev.key==="Backspace") s.keys=(s.keys||0)+1; });
+    const block = ev=>{ ev.preventDefault(); s.pasted=(s.pasted||0)+1; $("#pastewarn").hidden=false; save(); };
+    ta.addEventListener("paste", block); ta.addEventListener("drop", block);
+    ta.addEventListener("input", ()=>{ s.uitleg=ta.value; wc(); save(); }); }
+  const bc=$("#b-code"); if(bc) bc.addEventListener("click", ()=>{
+    if(e.soort!=="test"){ const u=(ta? ta.value : "").trim(), n=u.split(/\s+/).filter(Boolean).length;
+      if(n<12){ $("#err-u").textContent="Schrijf eerst je uitleg (stap 4): minstens 12 woorden, in je eigen woorden."; return; }
+      if(/^(.)\1+$/.test(u.replace(/\s/g,"")) || new Set(u.toLowerCase().split(/\s+/)).size<6){ $("#err-u").textContent="Schrijf een echte uitleg."; return; }
+      s.uitleg=u; }
+    finishCode(e); save(); render(); });
+  const cc=$("#b-cc"), cu=$("#b-cu"), bf=$("#b-forms");
+  const copy = (t, btn) => { (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ if(btn){ const o=btn.textContent; btn.textContent="Gekopieerd ✓"; setTimeout(()=>btn.textContent=o,1500); } }).catch(()=>{}); };
+  if(cc) cc.addEventListener("click", ()=>copy(s.rcode, cc));
+  if(cu) cu.addEventListener("click", ()=>copy(s.uitleg, cu));
+  if(bf) bf.addEventListener("click", ()=>copy(s.rcode));
+  const fw=$("#f-w"); if(fw) fw.addEventListener("submit", ev=>{ ev.preventDefault(); const w=$("#in-w").value;
+    if(FORMS.woord && wordHash(w)!==FORMS.woord){ $("#err-w").textContent="Dat is niet het woord dat Forms toont na het verzenden. Heb je al op Verzenden geklikt?"; return; }
+    s.sent=Date.now(); S.sel = e.soort==="test"? e.id : null; save(); render(); if(e.soort!=="test") window.scrollTo({top:0, behavior:"smooth"}); });
+}
+async function upload(e, file){
+  const s=X(e.id), box=$("#res"); if(box) box.innerHTML=`<p class="muted">Bezig met nakijken…</p>`;
+  const r = await NK.check(file, e, fileName(e));
+  const tot=r.res.reduce((a,x)=>a+x.w,0), ok=r.res.filter(x=>x.ok).reduce((a,x)=>a+x.w,0);
+  const score = Math.round(ok/Math.max(tot,1)*20)/2;
+  const m=r.meta||{}, fl=new Set(s.flags||[]);
+  const by=(m.lastBy||"").trim();
+  if(m.app!==undefined){
+    if(/openpyxl|python|libreoffice|google|wps|numbers/i.test(m.app||"") || !by || /^oefenhoek$/i.test(by)) fl.add("M");
+    if(by && !/^oefenhoek$/i.test(by)){ if(!S.author) S.author=by; else if(norm(S.author)!==norm(by)) fl.add("A"); }
+    const want=variantOf(S.name, e.id); if(m.variant!==undefined && (m.variant<0 || m.variant!==want)) fl.add("K");
+  }
+  if(score>=PAS && s.dl && (Date.now()-s.dl)/60000 < MIN_MINUTEN && !(s.best>=PAS)) fl.add("S");
+  s.tries=(s.tries||0)+1; s.last=score; s.best=Math.max(s.best||0, score); s.flags=[...fl];
+  s.items=r.res.map(x=>({ok:x.ok,t:x.t,tip:x.tip,n:x.n})); s.rcode="";
+  CHK[e.id]={name:file.name, res:r.res, score}; S.sel=e.id; save(); render();
+  const nb=$("#res"); if(nb) nb.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function finishCode(e){ const s=X(e.id); const fl=new Set(s.flags||[]);
+  if(e.soort!=="test" && (s.pasted || (s.uitleg||"").length > (s.keys||0)+15)) fl.add("P");
+  s.flags=[...fl]; const f=[...fl].sort().join("")||"0";
+  const body=`${e.id}-${Math.round(s.best*10)}-${s.tries}-${f}`; s.rcode=`${body}-${resCheck(S.name,S.klas,body)}`; }
+
+/* ---------- voor de leerkracht (?leerkracht) ---------- */
+function teacherCard(){
+  return `<section class="card teacher"><h3>Voor de leerkracht</h3>
+    <h4 style="margin-top:14px">Een resultaatcode controleren</h4>
+    <form id="f-r" class="row" style="margin-top:8px"><input class="txt" id="in-rn" placeholder="Voornaam Achternaam" style="max-width:200px"><input class="txt" id="in-rk" placeholder="Klas" style="max-width:90px"><input class="txt" id="in-rc" placeholder="U11-85-2-0-XXXX" style="max-width:230px"><button class="btn small" type="submit">Controleer</button></form>
+    <div id="out-r"></div>
+    <table class="flagtbl" style="margin-top:10px"><tr><th colspan="2">Letters in de resultaatcode (signalen, geen bewijs)</th></tr>
+      <tr><td>0</td><td>niets opvallends</td></tr>
+      <tr><td>P</td><td>uitleg: probeerde te plakken, of de tekst kwam er sneller bij dan er getypt werd</td></tr>
+      <tr><td>S</td><td>erg snel klaar (minder dan ${MIN_MINUTEN} minuten na het downloaden)</td></tr>
+      <tr><td>M</td><td>het bestand werd niet in Excel bewaard (door een programma of andere app gemaakt)</td></tr>
+      <tr><td>A</td><td>het bestand werd bewaard door een andere gebruiker dan bij eerdere oefeningen</td></tr>
+      <tr><td>K</td><td>dit is niet de eigen opgave van de leerling (cijfers van een andere leerling)</td></tr></table>
+    <h4 style="margin-top:16px">Voortgangscode voor een leerling</h4>
+    <form id="f-vgt" class="row" style="margin-top:8px"><input class="txt" id="in-vgn" placeholder="Voornaam Achternaam" style="max-width:220px"><input class="txt" id="in-vgk" type="number" min="1" max="${OEF.length}" placeholder="aantal klaar" style="max-width:130px"><button class="btn small" type="submit">Maak code</button></form><div id="out-vg"></div>
+    <h4 style="margin-top:16px">Forms-woord</h4>
+    <form id="f-fw" class="row" style="margin-top:8px"><input class="txt" id="in-fw" placeholder="het woord in je Forms-bedankbericht" style="max-width:260px"><button class="btn small" type="submit">Maak code</button></form><div id="out-fw"></div>
+    <h4 style="margin-top:16px">Alle opgaven</h4>
+    <table><tr><th>#</th><th>Oefening</th><th>Varianten</th></tr>${OEF.map((e,i)=>`<tr><td>${i+1}</td><td><b>${e.id}</b> · ${label(e)} · ${esc(e.titel)}</td><td>${[0,1,2].map(v=>`<a href="opgaven/${e.id}-v${v}.xlsx" download>v${v}</a>`).join(" ")}</td></tr>`).join("")}</table></section>`;
+}
+function bindTeacher(){ const f=$("#f-r"); if(!f) return;
+  f.addEventListener("submit", ev=>{ ev.preventDefault(); const c=$("#in-rc").value.trim().toUpperCase(), m=c.match(/^([UOT]\d\d)-(\d+)-(\d+)-([0A-Z]+)-([0-9A-Z]{4})$/);
+    if(!m){ $("#out-r").innerHTML=`<p class="err">Dat is geen resultaatcode.</p>`; return; }
+    const ok = resCheck($("#in-rn").value, $("#in-rk").value, `${m[1]}-${m[2]}-${m[3]}-${m[4]}`)===m[5], e=OEF.find(x=>x.id===m[1]);
+    $("#out-r").innerHTML = ok? `<p style="margin-top:8px"><span class="tag">geldig</span> ${e? label(e)+" "+esc(e.titel) : m[1]}: <b>${fmt(+m[2]/10)}/10</b> na ${m[3]} poging(en) · signalen: <b>${m[4]==="0"? "geen" : m[4].split("").join(", ")}</b></p>` : `<p class="err">Niet geldig voor deze naam en klas (getypt met een fout, of van iemand anders).</p>`; });
+  $("#f-vgt").addEventListener("submit", ev=>{ ev.preventDefault(); const n=$("#in-vgn").value.trim(), k=+$("#in-vgk").value;
+    if(n.split(/\s+/).length<2 || !(k>=1 && k<=OEF.length)){ $("#out-vg").innerHTML=`<p class="err">Typ voornaam en achternaam en een aantal tussen 1 en ${OEF.length}.</p>`; return; }
+    $("#out-vg").innerHTML=`<p style="margin-top:6px"><b>VG-${k}-${progCheck(n,k)}</b> · opent alles tot en met ${label(OEF[k-1])} ${esc(OEF[k-1].titel)}</p>`; });
+  $("#f-fw").addEventListener("submit", ev=>{ ev.preventDefault(); const w=$("#in-fw").value.trim(); if(!w) return;
+    $("#out-fw").innerHTML=`<p class="small" style="margin-top:6px">Zet bovenaan in de pagina bij INSTELLINGEN: <code>woord:"${wordHash(w)}"</code></p>`; });
+}
+window.__lc = { resCheck, progCheck, wordHash, variantOf };
+render();
+</script>
+</body>
+</html>
