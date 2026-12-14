@@ -204,12 +204,26 @@ const BLOKKEN = [
  {id:"TKS", name:"Tekst en pagina", mods:["marges","lettertype","alinea","hoofdtitel","voettekst","pagina"]},
  {id:"STL", name:"Stijlen en inhoudsopgave", mods:["stijlen","stijlwijzigen","nummering","inhoud"]},
  {id:"OBJ", name:"Lijsten, tabellen en afbeeldingen", mods:["opsomming","tabel","tabelopmaak","afbeelding","afbeeldingopmaak"]},
+ /* De volledige oefening uit de eerste remediëring (W, Rem-Word.zip): voor iedereen, als laatste oefening, alle 8 basisonderdelen. */
+ {id:"VOL", name:"Volledige oefening", vol:true, mods:["marges","stijlen","inhoud","lettertype0","tabel","voettekst0","opsomming0","afbeelding"]},
 ];
+/* namen van de basisversies in de volledige oefening */
+const NAAM0 = { lettertype0:"Lettertype en tekengrootte", voettekst0:"Voettekst en paginanummer", opsomming0:"Opsommingstekens" };
+const tname = k => NAAM0[k] || THEMES.find(t=>t.k===k).name;
 /* Wat een onderdeel nodig heeft om te kunnen (komt er dan automatisch bij). */
 const NODIG = { inhoud:["stijlen"], stijlwijzigen:["stijlen"], nummering:["stijlen"], tabelopmaak:["tabel"], afbeeldingopmaak:["afbeelding"] };
 /* Per onderdeel: de opdracht (wat je moet doen), de uitleg (hoe, enkel bij oefening 1) en een vraag voor stap 4.
    {sleutel} wordt ingevuld met de gegevens van jouw tekst (zie oefeningen.js). Elke regel die nagekeken wordt, staat hier in de opdracht. */
 const MODS = {
+ lettertype0:{ opdracht:["Geef de <b>lopende tekst</b> het lettertype <b>{font}</b> en tekengrootte <b>{pt}</b>."],
+   steps:["Selecteer de tekst. Met <kbd>Ctrl</kbd> + <kbd>A</kbd> selecteer je alles in één keer.", "Start › kies het lettertype <b>{font}</b> en tekengrootte <b>{pt}</b>.", "Gaf je de titels al een kopstijl? Klik dan in een titel en kies de kopstijl opnieuw."],
+   vraag:"Hoe geef je een volledige tekst in één keer een ander lettertype en een andere tekengrootte?" },
+ voettekst0:{ opdracht:["Typ in de <b>voettekst</b> de tekst <b>{voet}</b> en zet er een <b>automatisch paginanummer</b> achter."],
+   steps:["Dubbelklik onderaan een pagina: de voettekst gaat open. Typ <b>{voet}</b> en een spatie.", "Koptekst en voettekst › <b>Paginanummer</b> › <b>Huidige positie</b> › Normaal nummer. (Kies niet Onderaan pagina: dat vervangt je tekst.)"],
+   vraag:"Waarom typ je een paginanummer niet zelf, maar voeg je het in via Paginanummer?" },
+ opsomming0:{ opdracht:["Geef de vier lijnen onder <b>{lijstkop}</b> ({itemsTxt}) <b>opsommingstekens</b>."],
+   steps:["Selecteer de vier lijnen › Start › <b>Opsommingstekens</b> (het knopje links van Nummering)."],
+   vraag:"Wat is het verschil tussen opsommingstekens en nummering, en wanneer gebruik je welke?" },
  marges:{ opdracht:["Stel alle marges (boven, onder, links en rechts) in op <b>{cm} cm</b>."],
    steps:["Indeling › <b>Marges</b> › <b>Aangepaste marges</b>.", "Typ bij boven, onder, links en rechts <b>{cm}</b> en klik op OK."],
    vraag:"Waar stel je de marges van een document in, en waarom zijn goede marges belangrijk?" },
@@ -273,14 +287,16 @@ const PROG = {excel:"Excel", ppt:"PowerPoint", word:"Word"};
 const codeCheck = body => b36(hash("wt1|"+body) % 1296, 2);
 function readCode(code){ const m=String(code).toUpperCase().replace(/\s/g,"").match(/^WT1-?([0-9A-Z]{4})-?([0-9A-Z]{2})$/);
   if(!m || codeCheck(m[1])!==m[2]) return 0; return parseInt(m[1],36) % FULL; }
+/* welke tekst (A, B of C) een leerling krijgt voor de volledige oefening, zit ook in de code: zo verdeelt de leerkracht de teksten */
+const volText = code => { const m=String(code||"").toUpperCase().replace(/\s/g,"").match(/^WT1-?([0-9A-Z]{4})/); return m? Math.floor(parseInt(m[1],36)/FULL) % 3 : 0; };
 const makeCode = (mask, r=0) => { const body=b36(mask + FULL*r, 4); return `WT1-${body}-${codeCheck(body)}`; };
 const themesOf = mask => THEMES.filter((t,i)=> Math.floor(mask/2**i)%2 && t.prog===PROGRAMMA);
 const resCheck = (name, klas, body) => b36(hash("t1res|"+norm(name)+"|"+norm(klas).replace(/\s/g,"")+"|"+body) % 1679616, 4);
 const doorCheck = (name, id) => b36(hash("t1dg|"+norm(name)+"|"+id) % 46656, 3);
 const wordHash = w => b36(hash("t1woord|"+norm(w).replace(/\s/g,"")) % 1679616, 4);
-const variantOf = (name, id) => hash(norm(name)+"|WRD") % 3;   // één keuze per leerling; de tekst per oefening staat in oefeningen.js (v[variant])
+const variantOf = (name, id, code) => id==="VOL1"? volText(code || S.code) : hash(norm(name)+"|WRD") % 3;   // één keuze per leerling; de tekst per oefening staat in oefeningen.js (v[variant])
 /* de onderdelen in je opdracht: een inhoudsopgave heeft kopstijlen nodig, dus bij inhoud komen de stijlen er altijd bij */
-const modsOf = (mask, blok) => { const k=new Set(themesOf(mask).map(t=>t.k)); for(const m of [...k]) (NODIG[m]||[]).forEach(x=>k.add(x));
+const modsOf = (mask, blok) => { if(blok==="VOL") return BLOKKEN.find(b=>b.vol).mods.slice(); const k=new Set(themesOf(mask).map(t=>t.k)); for(const m of [...k]) (NODIG[m]||[]).forEach(x=>k.add(x));
   return BLOKKEN.filter(b=>!blok || b.id===blok).flatMap(b=>b.mods.filter(m=>k.has(m))); };
 const mineOf = (mask, blok) => themesOf(mask).filter(t=>!blok || t.blok===blok);
 
@@ -295,7 +311,7 @@ const X = id => S.ex[id] || (S.ex[id] = {});
 /* het traject: per onderdeel oefening 1 en 2, oefening 3 enkel als oefening 2 onder PAS bleef */
 function traject(){
   const v=variantOf(S.name), out=[];
-  for(const B of BLOKKEN){ if(!mineOf(S.mask, B.id).length) continue;
+  for(const B of BLOKKEN){ if(!B.vol && !mineOf(S.mask, B.id).length) continue;
     const exs=OEF.filter(e=>e.blok===B.id).sort((a,b)=>a.nr-b.nr);
     for(const e of exs){ const t={k:B.id, prog:"word", name:B.name, topic:e.v[v].topic};
       if(e.nr===3){ const x2=S.ex[exs[1].id]||{};
@@ -345,16 +361,16 @@ function render(){
       <form id="f-dg" class="row"><input class="txt" id="in-dg" placeholder="DG-…" style="max-width:200px" autocomplete="off"><button class="btn small" type="submit">Ga verder</button></form><div class="err" id="err-dg"></div></details>
   </section>
   <h2 class="sech">Jouw traject</h2>
-  <p class="muted">Je traject heeft <b>${real.length}</b> oefeningen. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend. Je onderdelen zitten in blokken. Per blok maak je 2 oefeningen, telkens in een andere lange tekst. Blijf je bij oefening 2 van een blok onder ${PAS}/10, dan volgt nog een 3de oefening.</p>
+  <p class="muted">Je traject heeft <b>${real.length}</b> oefeningen. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend. Je onderdelen zitten in blokken. Per blok maak je 2 oefeningen, telkens in een andere lange tekst. Blijf je bij oefening 2 van een blok onder ${PAS}/10, dan volgt nog een 3de oefening. Op het einde maakt iedereen één <b>volledige oefening</b>: een lange tekst helemaal afwerken.</p>
   <div class="tgrid">${T.map((x,i)=>tcard(x, i, cur, sel)).join("")}</div>
   <p class="howbar"><b>Zo werkt elke oefening:</b> 1 download je eigen opgave · 2 maak de opdracht in ${PROG[PROGRAMMA]} · 3 laad je bestand op en lees de feedback (verbeter en laad opnieuw op) · 4 leg uit in je eigen woorden · 5 dien in via Forms en typ het woord dat Forms je toont.</p>
   ${sel? exCard(sel, T) : `<section class="card"><h3>Alles klaar 🎉</h3><p class="muted" style="margin-top:6px">Je hebt al je oefeningen gemaakt en ingediend. Goed gedaan!</p></section>`}
   ${LEERKRACHT? teacherCard() : ""}`;
   bindMain(); bindTeacher();
 }
-const ofN = (e, T) => e.nr===3? "extra oefening" : `oefening ${e.nr} van 2`;
+const ofN = (e, T) => e.blok==="VOL"? "voor iedereen" : e.nr===3? "extra oefening" : `oefening ${e.nr} van 2`;
 function tcard(x, i, cur, sel){
-  const e=x.e, s=S.ex[e.id]||{}, inf=[modsOf(S.mask, e.blok).map(k=>THEMES.find(t=>t.k===k).kort).join(" · ")], head=`<b>${i+1} · ${esc(x.t.name)}</b> <span class="of">(${e.nr===3? "extra oefening" : "oefening "+e.nr})</span><span class="kw">${esc(inf[0])}</span>`;
+  const e=x.e, s=S.ex[e.id]||{}, inf=[e.blok==="VOL"? "alle basisonderdelen samen" : modsOf(S.mask, e.blok).map(k=>THEMES.find(t=>t.k===k).kort).join(" · ")], head=`<b>${i+1} · ${esc(x.t.name)}</b> <span class="of">(${e.blok==="VOL"? "voor iedereen" : e.nr===3? "extra oefening" : "oefening "+e.nr})</span><span class="kw">${esc(inf[0])}</span>`;
   if(x.maybe) return `<div class="tc maybe">${head}<span class="stt">enkel als oefening 2 onder ${PAS}/10 blijft</span></div>`;
   if(isDone(s)) return `<div class="tc done${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">✓ ingediend${s.doorgang? " (doorgang)" : " · "+fmt(s.best)+"/10"}</span><button class="btn ghost small" data-sel="${e.id}">Bekijk</button></div>`;
   if(cur && cur.e.id===e.id) return `<div class="tc now${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">▶ ${s.tries? "nu bezig" : "nu aan de beurt"}</span><button class="btn small" data-sel="${e.id}">Ga verder</button></div>`;
@@ -366,7 +382,7 @@ function exCard(x, T){
   const dlName = `Opgave_${e.id}.${e.ext}`, mods=modsOf(S.mask, e.blok), mine=mineOf(S.mask, e.blok);
   const VV={...((e.v&&e.v[v])||{})}; VV.h1first=(VV.h1||[""])[0];
   const sub=str=>String(str).replace(/\{(\w+)\}/g,(m,k)=> VV[k]!==undefined? esc(VV[k]) : m);
-  const hulp = e.nr===1, name = k => THEMES.find(t=>t.k===k).name;
+  const vol = e.blok==="VOL", hulp = e.nr===1 && !vol, name = tname;
   const taken = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].opdracht.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
   const uitleg = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].steps.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).join("");
   return `<section class="card ex" id="excard">
@@ -374,15 +390,15 @@ function exCard(x, T){
     <h2 class="extitle">${esc(t.name)} <span class="of">(${ofN(e,T)})</span></h2>
     <div class="spills"><span>1 Opgave</span><span>2 Word</span><span>3 Opladen</span><span>4 Uitleg</span><span>5 Indienen</span></div>
     ${isDone(s)? `<p class="tag okt">${s.doorgang? "doorgang" : "ingediend ✓"}</p>` : ""}
-    <div class="why"><b>Waarom oefen je dit?</b><span>In je Word-taken van trimester 1 haalde je minder dan 60% voor: <b>${mine.map(t=>esc(t.name)).join(", ")}</b>. ${mine.map(t=>esc(INFO[t.k][1])).join(" ")}${mods.length>mine.length? " Je oefent ook "+mods.filter(k=>!mine.some(t=>t.k===k)).map(k=>esc(THEMES.find(t=>t.k===k).name.toLowerCase())).join(" en ")+", want dat heb je nodig voor de rest." : ""}</span></div>
-    <div class="mode ${hulp? "help" : ""}">${hulp? `<b>Oefening 1: met uitleg.</b> Onder de opdracht staat hoe je elk onderdeel aanpakt. Lees het goed: bij de volgende oefening krijg je die uitleg niet meer.` : `<b>Oefening ${e.nr}: zonder hulp.</b> Dit is een andere tekst met andere getallen. In de vorige oefening kreeg je uitleg. Nu doe je alles zelf. Na het opladen krijg je wel feedback.`}</div>
+    ${vol? `<div class="why"><b>Waarom oefen je dit?</b><span>Tot slot maakt iedereen één volledige oefening, zoals in de vorige remediëring: je werkt een lange tekst helemaal af met alle basisonderdelen van Word samen. Zo zie je of je alles ook kunt als het in één document samenkomt.</span></div>` : `<div class="why"><b>Waarom oefen je dit?</b><span>In je Word-taken van trimester 1 haalde je minder dan 60% voor: <b>${mine.map(t=>esc(t.name)).join(", ")}</b>. ${mine.map(t=>esc(INFO[t.k][1])).join(" ")}${mods.length>mine.length? " Je oefent ook "+mods.filter(k=>!mine.some(t=>t.k===k)).map(k=>esc(THEMES.find(t=>t.k===k).name.toLowerCase())).join(" en ")+", want dat heb je nodig voor de rest." : ""}</span></div>`}
+    <div class="mode ${hulp? "help" : ""}">${vol? `<b>Volledige oefening: zonder hulp.</b> Je oefent alles samen. Lukt iets niet? Open dan onderaan de opdracht de hulp. Na het opladen krijg je feedback.` : hulp? `<b>Oefening 1: met uitleg.</b> Onder de opdracht staat hoe je elk onderdeel aanpakt. Lees het goed: bij de volgende oefening krijg je die uitleg niet meer.` : `<b>Oefening ${e.nr}: zonder hulp.</b> Dit is een andere tekst met andere getallen. In de vorige oefening kreeg je uitleg. Nu doe je alles zelf. Na het opladen krijg je wel feedback.`}</div>
     <div class="sec"><h3>1 · Jouw persoonlijke opgave</h3>
       <p class="small">Tekst: <b>${esc(VV.title)}</b>. Je klasgenoten hebben misschien een andere tekst of andere getallen. Werk dus altijd in <b>je eigen</b> bestand.</p>
       <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}.${e.ext}" download="${esc(dlName)}">Download mijn opgave</a></div>
       <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>Word › Remediëring</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
     <div class="sec"><h3>2 · Opdracht in Word</h3>
       <ol class="olist">${taken.join("")}</ol>
-      ${hulp? `<details class="help" open><summary>Uitleg: zo doe je het</summary><ol class="steps">${uitleg}</ol></details>` : ""}</div>
+      ${hulp? `<details class="help" open><summary>Uitleg: zo doe je het</summary><ol class="steps">${uitleg}</ol></details>` : vol? `<details class="help"><summary>Hulp nodig? Zo doe je het</summary><ol class="steps">${uitleg}</ol></details>` : ""}</div>
     <div class="sec"><h3>3 · Laad je bestand op en lees de feedback</h3>
       <p class="small">Sla je bestand op in Word (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies het hieronder. De site kijkt je echte bestand na. Je mag verbeteren en opnieuw opladen. Indienen kan vanaf <b>${PAS}/10</b> of na <b>${MAXPOGING}</b> pogingen.</p>
       <label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span>
@@ -392,7 +408,7 @@ function exCard(x, T){
     ${indienHTML(e)}
   </section>`;
 }
-const vraagOf = e => { const m=mineOf(S.mask, e.blok).map(t=>t.k); return MODS[m[(e.nr-1)%m.length]].vraag; };
+const vraagOf = e => { const m=e.blok==="VOL"? (mineOf(S.mask).map(t=>t.k).filter(k=>MODS[k]).length? mineOf(S.mask).map(t=>t.k) : ["stijlen"]) : mineOf(S.mask, e.blok).map(t=>t.k); return MODS[m[(e.nr-1)%m.length]].vraag; };
 function uitlegHTML(e){
   const s=S.ex[e.id]||{}; if(s.doorgang) return "";
   return `<div class="sec"><h3>4 · Leg uit in je eigen woorden</h3>
@@ -536,7 +552,7 @@ function bindTeacher(){ const f=$("#f-t"); if(!f) return;
     $("#out-mk").innerHTML = mask? `<p style="margin-top:6px">Code: <span class="codeout">${makeCode(mask, Math.floor(Math.random()*40))}</span></p>` : `<p class="err">Vink minstens één onderdeel aan.</p>`; });
   f.addEventListener("submit", ev=>{ ev.preventDefault(); const m=readCode($("#in-t").value), n=$("#in-tn").value.trim();
     if(!m){ $("#out-t").innerHTML=`<p class="err">Ongeldige code.</p>`; return; }
-    const v=variantOf(n), rows=[`<tr><td colspan="4">Onderdelen: <b>${mineOf(m).map(t=>esc(t.name)).join(", ")}</b></td></tr>`].concat(OEF.filter(e=>mineOf(m,e.blok).length).map(e=>`<tr><td>${esc(e.bnaam)}</td><td>${n.split(/\s+/).length>1? esc(e.v[v].topic) : ""}</td><td>${e.id} · ${esc(e.titel)}${e.nr===3?" <span class='muted'>(enkel als oef 2 &lt; "+PAS+")</span>":""}</td><td>${n.split(/\s+/).length>1? `<b>DG-${e.id}-${doorCheck(n,e.id)}</b>` : "<span class='muted'>typ een naam</span>"}</td></tr>`));
+    const v=variantOf(n), vt=volText($("#in-t").value), rows=[`<tr><td colspan="4">Onderdelen: <b>${mineOf(m).map(t=>esc(t.name)).join(", ")}</b></td></tr>`].concat(OEF.filter(e=>e.blok==="VOL" || mineOf(m,e.blok).length).map(e=>`<tr><td>${esc(e.bnaam)}</td><td>${e.blok==="VOL"? esc(e.v[vt].topic) : n.split(/\s+/).length>1? esc(e.v[v].topic) : ""}</td><td>${e.id} · ${esc(e.titel)}${e.nr===3?" <span class='muted'>(enkel als oef 2 &lt; "+PAS+")</span>":""}</td><td>${n.split(/\s+/).length>1? `<b>DG-${e.id}-${doorCheck(n,e.id)}</b>` : "<span class='muted'>typ een naam</span>"}</td></tr>`));
     $("#out-t").innerHTML = `<table><tr><th>Blok</th><th>Tekst</th><th>Oefening</th><th>Doorgangscode (opent deze oefening)</th></tr>${rows.join("")}</table>`; });
   $("#f-r").addEventListener("submit", ev=>{ ev.preventDefault(); const c=$("#in-rc").value.trim().toUpperCase(), m=c.match(/^([A-Z]{3}\d)-(\d+)-(\d+)-([0A-Z]+)-([0-9A-Z]{4})$/);
     if(!m){ $("#out-r").innerHTML=`<p class="err">Dat is geen resultaatcode.</p>`; return; }

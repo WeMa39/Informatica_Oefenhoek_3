@@ -286,6 +286,11 @@ const C = {
           item(shadow, "De afbeelding heeft een schaduw", "nog niet", "Afbeeldingsopmaak › Afbeeldingseffecten › Schaduw › kies een buitenschaduw.", 0.7)];
  },
 };
+/* basisversies voor de volledige oefening (zoals in W's eerste remediëring): enkel de eerste controles, samen weer 2 */
+const scale = list => { const t=list.reduce((a,x)=>a+x.w,0)||1; return list.map(x=>({...x, w:x.w*2/t})); };
+C.lettertype0 = (D, V) => scale(C.lettertype(D, V).slice(0,2));
+C.voettekst0 = (D, V) => scale(C.voettekst(D, V).slice(0,2));
+C.opsomming0 = (D, V) => scale(C.opsomming(D, V).slice(0,1));
 function bestTable(D, V){ const want=V.cells.flat().map(normT);
   return all(D.body,"tbl").filter(t=>!inTable(t)).map(t=>{ const trs=kids(t,"tr"), cells=trs.flatMap(tr=>kids(tr,"tc").map(tc=>normT(ptext(tc)))); return { t, trs, ncol: Math.max(0,...trs.slice(0,4).map(tr=>kids(tr,"tc").length)), cells, hit: want.filter(w=>cells.includes(w)).length }; }).sort((a,b)=>b.hit-a.hit)[0] || null; }
 function bestPic(D, V){ const pics=all(D.body,"drawing").filter(d=>all(d,"pic").length || all(d,"blipFill").length); if(!pics.length) return null;
