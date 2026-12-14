@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Remediëring trimester 1 · Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;700&display=swap">
+<style>
+
+:root{
+  --bg:#FFFFFF; --soft:#F6F5FC; --band:#E9E7FB; --ink:#1C1B3A; --muted:#55546E; --line:#E2E0EE;
+  --acc:#5B3FC8; --acc-soft:#EEEAFE; --excel:#1D7A46; --ok:#1D7A46; --ok-soft:#E6F4EC; --no:#B53A3A; --no-soft:#FBECEC; --teal:#0B7676;
+  --on:#FFFFFF; --focus:#FFD23F;
+  --display:"Fredoka","Segoe UI",system-ui,sans-serif; --body:"Lexend","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13122A; --soft:#1C1B3A; --band:#25224A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52;
+  --acc:#B3A2FF; --acc-soft:#2C2758; --excel:#6FD39A; --ok:#6FD39A; --ok-soft:#163A28; --no:#FF9C9C; --no-soft:#3E1D24; --teal:#5FD1D1;
+  --on:#13122A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13122A; --soft:#1C1B3A; --band:#25224A; --ink:#F1F0FA; --muted:#B5B3CC; --line:#2F2D52;
+  --acc:#B3A2FF; --acc-soft:#2C2758; --excel:#6FD39A; --ok:#6FD39A; --ok-soft:#163A28; --no:#FF9C9C; --no-soft:#3E1D24; --teal:#5FD1D1;
+  --on:#13122A; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+b{font-weight:700}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.in{max-width:920px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header.band{background:var(--band);padding:18px 0 26px}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--ink);text-decoration:none;font-weight:500;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:999px;padding:5px 14px;font-size:.92rem}
+.hrow{display:flex;align-items:center;gap:16px;margin-top:18px}
+.hico{flex:none;width:60px;height:60px;border-radius:18px;background:var(--bg);color:var(--teal);display:grid;place-items:center}
+.hico svg{width:36px;height:36px}
+.kick{font-size:.88rem;color:var(--muted);font-weight:500}
+h1{font-size:clamp(1.8rem,4.4vw,2.5rem);font-weight:600}
+main{padding:26px 0 48px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:20px 22px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--on);font:700 .95rem var(--body);border:2px solid var(--acc);border-radius:12px;padding:9px 16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.small{padding:7px 13px;font-size:.9rem}
+.btn[disabled]{opacity:.5;cursor:default}
+.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.92rem}
+.txt{font:16px var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.txt:focus{border-color:var(--acc);outline:none}
+.login{display:grid;grid-template-columns:1.4fr .6fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+.err{color:var(--no);font-weight:500;margin-top:8px;min-height:1.2em}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.who h2{font-size:1.45rem;font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--soft);border-radius:14px;padding:8px 14px;min-width:120px}
+.stat b{display:block;font-family:var(--display);font-size:1.35rem;font-weight:600}
+.stat span{font-size:.82rem;color:var(--muted)}
+.how{margin:14px 0 0;padding-left:1.3em;display:grid;gap:4px}
+.rules{margin-top:12px;background:var(--acc-soft);border-radius:14px;padding:10px 14px;font-size:.92rem}
+details.ex{border:2px solid var(--line);border-radius:18px;background:var(--bg)}
+details.ex[open]{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+details.ex.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+details.ex>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:14px}
+details.ex>summary::-webkit-details-marker{display:none}
+.nr{flex:none;width:38px;height:38px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font:600 1.1rem var(--display)}
+details.ex.ok .nr{background:var(--ok-soft);color:var(--ok)}
+.sum{flex:1;display:flex;flex-direction:column}
+.sum h3{font-size:1.15rem;font-weight:600}
+.sum small{color:var(--muted)}
+.pts{flex:none;font:600 1rem var(--display);color:var(--muted)}
+details.ex.ok .pts{color:var(--ok)}
+.chev{flex:none;transition:transform .2s;color:var(--muted)}
+details.ex[open] .chev{transform:rotate(90deg)}
+.body{padding:0 18px 18px 70px;display:flex;flex-direction:column;gap:10px}
+.must{background:var(--soft);border-radius:12px;padding:10px 14px}
+.lab{font:600 1rem var(--display);margin-top:6px}
+.save{font-size:.9rem;color:var(--muted)}
+.save code{font:600 .9rem ui-monospace,Consolas,monospace;color:var(--ink);background:var(--soft);padding:1px 6px;border-radius:6px;word-break:break-all}
+ol.steps{margin:0;padding-left:1.3em;display:grid;gap:5px}
+ol.steps li::marker{color:var(--acc);font-weight:700}
+.k{font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft)}
+.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.res{border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}
+.res.good{background:var(--ok-soft)}
+.res.bad{background:var(--no-soft)}
+.res ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.res li{display:grid;grid-template-columns:20px 1fr;gap:6px}
+.res li.ok{color:var(--muted)}
+.res li .i{font-weight:700}
+.res li.ok .i{color:var(--ok)}
+.res li.no .i{color:var(--no)}
+.tries{font-size:.9rem;color:var(--muted)}
+.done{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.teacher{border-style:dashed}
+.teacher table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+.teacher td,.teacher th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:1px 10px;font-size:.82rem;font-weight:600}
+@media (max-width:700px){.login{grid-template-columns:1fr 1fr}.login .f:first-child{grid-column:1/-1}.login .btn{grid-column:1/-1}.body{padding:0 14px 16px}}
+
+.trail{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.track h3{font-size:1.02rem;font-weight:600;display:flex;gap:8px;align-items:center;margin:0 0 7px;flex-wrap:wrap}
+.pill{font:600 .78rem var(--body);border-radius:999px;padding:2px 10px}
+.pill.excel{background:var(--ok-soft);color:var(--ok)}.pill.ppt{background:#FBE9E0;color:#B5501F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill.ppt{background:#3E2A1D;color:#FFB48A}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font:500 .88rem var(--body);background:var(--bg);color:var(--ink);cursor:pointer}
+.st i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:600 .85rem var(--display);background:var(--soft);color:var(--muted)}
+.st.ok i{background:var(--ok-soft);color:var(--ok)}.st.now{border-color:var(--acc);background:var(--acc-soft)}.st.now i{background:var(--acc);color:var(--on)}
+.st.lock{opacity:.5;cursor:default}.st.maybe{border-style:dashed;opacity:.6;cursor:default}.st.sel{outline:3px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.score{display:flex;align-items:center;gap:14px}
+.ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem var(--display)}
+.ring span{background:var(--bg);width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.tip{display:block;color:var(--muted);font-size:.88rem}
+.lockbox{background:var(--acc-soft);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.codeout{font:700 1.05rem ui-monospace,Consolas,monospace;background:var(--bg);border:2px dashed var(--acc);border-radius:10px;padding:8px 12px;letter-spacing:.04em;word-break:break-all}
+.basis{font-size:.86rem;color:var(--muted)}
+textarea.txt{resize:vertical;min-height:84px;line-height:1.45}
+.warn{background:var(--no-soft);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:.9rem}
+details.help{border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+details.help>summary{cursor:pointer;font-weight:600}
+details.help ol{margin:8px 0 2px}
+.small{font-size:.88rem}
+.other{margin-top:12px}
+.other summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.flagtbl td:first-child{font:700 1rem ui-monospace,Consolas,monospace;width:34px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.prog .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sech{font:600 1.45rem var(--display);margin:22px 0 4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}
+.tc{text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg);font-size:.86rem}
+.tc b{font:600 .92rem var(--body);line-height:1.3}.tc .of{color:var(--muted);font-size:.8rem}.tc .kw{color:var(--muted);font-size:.78rem}
+.tc .stt{font-size:.82rem;font-weight:500}.tc .btn{align-self:flex-start;margin-top:4px}
+.tc.done{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tc.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tc.lock{opacity:.55}.tc.maybe{border-style:dashed;opacity:.55}.tc.sel{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.howbar{border-left:4px solid var(--acc);background:var(--acc-soft);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.exhead{display:flex;justify-content:space-between;align-items:center}
+.badge{background:var(--acc);color:var(--on);font:600 1rem var(--display);border-radius:10px;padding:4px 12px}
+.extitle{font:600 1.5rem var(--display);margin:8px 0 6px;line-height:1.2}.extitle .of{color:var(--muted);font-size:1.05rem}
+.spills{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.spills span{border:1.5px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.78rem}
+.okt{display:inline-block;margin:0 0 10px}
+.why{border-left:4px solid var(--no);background:var(--no-soft);border-radius:10px;padding:10px 14px;display:grid;gap:2px;font-size:.9rem;margin-bottom:10px}.why b{color:var(--no)}
+.mode{border-left:4px solid #E0A526;background:#FFF6DD;color:#3A2E10;border-radius:10px;padding:10px 14px;font-size:.9rem;margin-bottom:14px}
+.mode.help{border-left-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mode:not(.help){background:#3A3016;color:#FCE9B8}}
+.sec{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;display:grid;gap:10px}
+.sec h3{font:600 1.05rem var(--display);margin:0}
+.dlbox{background:var(--acc-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.olist{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;gap:6px}
+.olist li{counter-increment:o;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 8px 40px;position:relative;font-size:.93rem}
+.olist li::before{content:counter(o) ".";position:absolute;left:12px;top:8px;font:600 .95rem var(--display);color:var(--acc)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.8rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.olist ul,details.help ol.steps ul{list-style:disc;margin:4px 0 0;padding-left:20px;display:grid;gap:3px}
+.olist ul li{counter-increment:none;border:0;padding:0;position:static;font-size:.92rem}
+.olist ul li::before{content:none}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <a class="back" href="../">← Word</a>
+    <div class="hrow"><div class="hico" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M30 14a11 11 0 0 0-19-3M10 26a11 11 0 0 0 19 3" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M10 5v7h7M30 35v-7h-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><span class="kick">Word · trimester 1</span><h1>Remediëring</h1></div></div>
+  </div>
+</header>
+<main class="in" id="app"></main>
+<script src="oefeningen.js"></script>
+<script src="nakijken.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   INSTELLINGEN
+   ===================================================================== */
+const PROGRAMMA = "word";  // de Word-pagina heeft eigen codes (WT1-…), los van de T1-code voor Excel en PowerPoint
+const PAS = 7;          // vanaf deze score (op 10) is een oefening klaar
+const MAXPOGING = 3;    // na zoveel pogingen mag de leerling ook verder
+const MIN_MINUTEN = 3;  // sneller klaar dan dit (na het downloaden) = signaal S
+// Microsoft Forms: url = de link om het formulier in te vullen. woord = de code van het woord dat Forms toont na het verzenden
+// (maak die code op deze pagina met ?leerkracht › Forms-woord). Laat url leeg zolang het formulier er nog niet is.
+const FORMS = { url:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wH3qjxKF_Eq-VW1TfMsk0dTXxUbVzpNFlRWpZdO0ecpUOU9UMzVIVUZGNjRXR0k5MUlSMVJJOEc4Ri4u", woord:"8562" };  // woord = klaproos
+/* De onderdelen. De volgorde = de volgorde van het traject én de bits in de code: NOOIT wijzigen, enkel achteraan toevoegen. */
+const THEMES = [
+ {k:"marges", prog:"word", name:"Marges instellen"},
+ {k:"stijlen", prog:"word", name:"Stijlen Kop 1 en Kop 2"},
+ {k:"inhoud", prog:"word", name:"Inhoudsopgave"},
+ {k:"lettertype", prog:"word", name:"Lettertype en tekengrootte"},
+ {k:"tabel", prog:"word", name:"Tabel maken en opmaken"},
+ {k:"voettekst", prog:"word", name:"Voettekst en paginanummer"},
+ {k:"opsomming", prog:"word", name:"Opsommingstekens"},
+ {k:"afbeelding", prog:"word", name:"Afbeelding invoegen en centreren"},
+];
+/* Per onderdeel: de opdracht (wat je moet doen), de uitleg (hoe, enkel bij oefening 1) en een vraag voor stap 4.
+   {sleutel} wordt ingevuld met de gegevens van jouw tekst (zie oefeningen.js). Elke regel die nagekeken wordt, staat hier in de opdracht. */
+const MODS = {
+ marges:{ opdracht:["Stel alle marges (boven, onder, links en rechts) in op <b>{cm} cm</b>."],
+   steps:["Indeling › <b>Marges</b> › <b>Aangepaste marges</b>.", "Typ bij boven, onder, links en rechts <b>{cm}</b> en klik op OK."],
+   vraag:"Waar stel je de marges van een document in, en waarom zijn goede marges belangrijk?" },
+ stijlen:{ opdracht:["Geef de <b>{n1} hoofdtitels</b> (met één cijfer, zoals <i>1. …</i>) de stijl <b>Kop 1</b>.", "Geef de <b>{n2} ondertitels</b> (met twee cijfers, zoals <i>1.1 …</i>) de stijl <b>Kop 2</b>."],
+   steps:["Klik in een hoofdtitel › Start › Stijlen › <b>Kop 1</b>.", "Sneller: selecteer de eerste titel, houd <kbd>Ctrl</kbd> ingedrukt en selecteer de andere titels. Zo geef je ze in één keer dezelfde stijl.", "Doe hetzelfde met de ondertitels en <b>Kop 2</b>."],
+   vraag:"Waarom gebruik je de stijlen Kop 1 en Kop 2 in plaats van titels zelf groot en vet te maken?" },
+ inhoud:{ opdracht:["Zet vóór de eerste hoofdtitel (<i>{h1first}</i>) een <b>automatische inhoudsopgave</b>.", "Zorg dat de inhoudsopgave <b>al je hoofdtitels</b> toont: werk ze bij nadat je de titels een kopstijl gaf."],
+   steps:["Klik vooraan in de eerste hoofdtitel en druk op <kbd>Enter</kbd>: zo krijg je een lege lijn. Klik op die lege lijn.", "Verwijzingen › <b>Inhoudsopgave</b> › <b>Automatische tabel 1</b>.", "Pas je daarna nog titels aan? Klik in de inhoudsopgave › <b>Tabel bijwerken</b> › Hele tabel bijwerken."],
+   vraag:"Hoe maak je een automatische inhoudsopgave, en wat doe je als je daarna nog een titel verandert?" },
+ lettertype:{ opdracht:["Geef de <b>lopende tekst</b> het lettertype <b>{font}</b> en tekengrootte <b>{pt}</b>."],
+   steps:["Selecteer de tekst. Met <kbd>Ctrl</kbd> + <kbd>A</kbd> selecteer je alles in één keer.", "Start › kies het lettertype <b>{font}</b> en tekengrootte <b>{pt}</b>.", "Gaf je de titels al een kopstijl? Klik dan in een titel en kies de kopstijl opnieuw, zodat de titel weer als titel opvalt."],
+   vraag:"Hoe geef je een volledige tekst in één keer een ander lettertype en een andere tekengrootte?" },
+ tabel:{ opdracht:["Voeg <b>onderaan</b> het document een <b>tabel</b> in met <b>3 kolommen</b> en <b>4 rijen</b>.", "Typ in de eerste rij: <b>{kop}</b>. Typ daaronder, elk woord in een eigen cel: {rijen}.", "Maak de <b>eerste rij vet</b> of geef ze een <b>opvulkleur</b>."],
+   steps:["Ga helemaal naar onderen (<kbd>Ctrl</kbd> + <kbd>End</kbd>) › Invoegen › <b>Tabel</b> › kies 3×4.", "Met <kbd>Tab</kbd> ga je naar de volgende cel.", "Selecteer de eerste rij › Start › <b>Vet</b> (of Tabelontwerp › <b>Arcering</b>)."],
+   vraag:"Hoe voeg je een tabel in, en hoe maak je de eerste rij duidelijk als kopregel?" },
+ voettekst:{ opdracht:["Typ in de <b>voettekst</b> de tekst <b>{voet}</b> en zet er een <b>automatisch paginanummer</b> achter."],
+   steps:["Dubbelklik onderaan een pagina: de voettekst gaat open.", "Typ <b>{voet}</b> en een spatie.", "Koptekst en voettekst › <b>Paginanummer</b> › <b>Huidige positie</b> › Normaal nummer. Typ het nummer niet zelf. (Kies niet Onderaan pagina: dat vervangt je tekst.)"],
+   vraag:"Waarom typ je een paginanummer niet zelf, maar voeg je het in via Paginanummer?" },
+ opsomming:{ opdracht:["Geef de vier lijnen onder <b>{lijstkop}</b> ({itemsTxt}) <b>opsommingstekens</b>."],
+   steps:["Selecteer de vier lijnen.", "Start › <b>Opsommingstekens</b> (het knopje links van Nummering)."],
+   vraag:"Wat is het verschil tussen opsommingstekens en nummering, en wanneer gebruik je welke?" },
+ afbeelding:{ opdracht:["Voeg een <b>passende afbeelding</b> in over {key}.", "Maak de afbeelding ongeveer <b>{bw} cm breed</b>.", "<b>Centreer</b> de afbeelding."],
+   steps:["Invoegen › <b>Afbeeldingen</b> › Onlineafbeeldingen (of een eigen foto).", "Afbeeldingsopmaak › Grootte › breedte <b>{bw} cm</b> (de hoogte past zich vanzelf aan).", "Klik op de afbeelding › Start › <b>Centreren</b> (<kbd>Ctrl</kbd> + <kbd>E</kbd>)."],
+   vraag:"Hoe geef je een afbeelding een exacte breedte zonder dat ze uitgerekt wordt?" },
+};
+/* ===================================================================== */
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const LEERKRACHT = new URLSearchParams(location.search).has("leerkracht");
+const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+function hash(s){ let h=5381; for(const c of s) h=((h*33) ^ c.charCodeAt(0)) >>> 0; return h; }
+const b36 = (n, w) => n.toString(36).toUpperCase().padStart(w,"0");
+const norm = NK.norm;
+const NB = THEMES.length, FULL = 2**NB;
+const PROG = {excel:"Excel", ppt:"PowerPoint", word:"Word"};
+
+/* ---------- codes ---------- */
+const codeCheck = body => b36(hash("wt1|"+body) % 1296, 2);
+function readCode(code){ const m=String(code).toUpperCase().replace(/\s/g,"").match(/^WT1-?([0-9A-Z]{4})-?([0-9A-Z]{2})$/);
+  if(!m || codeCheck(m[1])!==m[2]) return 0; return parseInt(m[1],36) % FULL; }
+const makeCode = (mask, r=0) => { const body=b36(mask + FULL*r, 4); return `WT1-${body}-${codeCheck(body)}`; };
+const themesOf = mask => THEMES.filter((t,i)=> Math.floor(mask/2**i)%2 && t.prog===PROGRAMMA);
+const resCheck = (name, klas, body) => b36(hash("t1res|"+norm(name)+"|"+norm(klas).replace(/\s/g,"")+"|"+body) % 1679616, 4);
+const doorCheck = (name, id) => b36(hash("t1dg|"+norm(name)+"|"+id) % 46656, 3);
+const wordHash = w => b36(hash("t1woord|"+norm(w).replace(/\s/g,"")) % 1679616, 4);
+const variantOf = (name, id) => hash(norm(name)+"|WRD") % 3;   // één keuze per leerling: ronde k krijgt tekst (variant + k - 1) % 3
+/* de onderdelen in je opdracht: een inhoudsopgave heeft kopstijlen nodig, dus bij inhoud komen de stijlen er altijd bij */
+const modsOf = mask => { const k=themesOf(mask).map(t=>t.k); if(k.includes("inhoud") && !k.includes("stijlen")) k.splice(k.indexOf("inhoud"),0,"stijlen"); return k; };
+
+/* ---------- toestand (enkel op deze computer) ---------- */
+let S = { name:"", klas:"", mask:0, code:"", ex:{}, author:"", sel:null };
+const last = store.get("wt1:last") || {};
+if(last.name){ const p = store.get("wt1:"+norm(last.name)) || {}; S = {...S, name:last.name, klas:last.klas||"", ...p, sel:null}; }
+function save(){ if(!S.name) return; store.set("wt1:last", {name:S.name, klas:S.klas}); store.set("wt1:"+norm(S.name), {mask:S.mask, code:S.code, ex:S.ex, author:S.author}); }
+const CHK = {};
+const X = id => S.ex[id] || (S.ex[id] = {});
+
+/* het traject: per onderdeel oefening 1 en 2, oefening 3 enkel als oefening 2 onder PAS bleef */
+function traject(){
+  if(!themesOf(S.mask).length) return [];
+  const v=variantOf(S.name), out=[], exs=[...OEF].sort((a,b)=>a.nr-b.nr);
+  for(const e of exs){ const t={k:"word", prog:"word", name:"Tekst: "+e.v[v].topic};
+    if(e.nr===3){ const x2=S.ex[exs[1].id]||{};
+      if(x2.doorgang && !(S.ex[e.id]||{}).doorgang) continue;
+      if(x2.sent && (x2.best||0)>=PAS) continue;
+      if(!x2.sent){ out.push({e, t, maybe:true}); continue; } }
+    out.push({e, t});
+  }
+  return out;
+}
+const isDone = x => !!x && (x.sent || x.doorgang);
+const klaar = x => !!x && ((x.best||0)>=PAS || (x.tries||0)>=MAXPOGING);
+function fileName(e){ const kl=(S.klas||"klas").trim().replace(/\s+/g,""); return `${kl}_RemT1_${e.id}_${S.name.trim().replace(/\s+/g,"_")}.${e.ext}`; }
+const fmt = n => String(n).replace(".",",");
+
+/* ---------- schermen ---------- */
+/* extra uitleg per onderdeel: trefwoorden op de kaart en "Waarom oefen je dit?" */
+const INFO = {
+ marges:["marges · aangepaste marges","De marges van je documenten stonden nog niet zoals gevraagd."],
+ stijlen:["Kop 1 · Kop 2 · stijlen","Titels kregen nog niet (overal) de juiste kopstijl."],
+ inhoud:["inhoudsopgave · bijwerken","De automatische inhoudsopgave ontbrak, stond leeg of was niet bijgewerkt."],
+ lettertype:["lettertype · tekengrootte","De tekst had niet overal het gevraagde lettertype of de gevraagde tekengrootte."],
+ tabel:["tabel · kolommen · rijen · kopregel","De tabel had niet de juiste vorm of de kopregel was niet opgemaakt."],
+ voettekst:["voettekst · paginanummer","De voettekst of het automatische paginanummer ontbrak."],
+ opsomming:["opsommingstekens · lijst","Lijstjes kregen nog geen (juiste) opsommingstekens."],
+ afbeelding:["afbeelding · grootte · centreren","Afbeeldingen hadden niet de gevraagde grootte of stonden niet gecentreerd."],
+};
+function render(){
+  if(!S.mask){ app.innerHTML = loginCard() + (LEERKRACHT? teacherCard() : ""); bindLogin(); bindTeacher(); return; }
+  const T = traject(), real = T.filter(x=>!x.maybe);
+  const cur = T.find(x=>!x.maybe && !isDone(S.ex[x.e.id]));
+  const sel = (S.sel && T.find(x=>x.e.id===S.sel && !x.maybe && (isDone(S.ex[x.e.id]) || x===cur))) || cur;
+  const done = real.filter(x=>isDone(S.ex[x.e.id])).length;
+  app.innerHTML = `<section class="card">
+    <div class="who"><div><span class="kick">${esc(S.klas)} · code ${esc(S.code)}</span><h2>Hoi ${esc(S.name.split(/\s+/)[0])}!</h2></div>
+      <button class="btn ghost small" id="b-out">Andere naam of code</button></div>
+    <div class="prog"><div class="bar"><i style="width:${real.length? Math.round(done/real.length*100) : 0}%"></i></div><span>${done} van ${real.length} oefeningen ingediend</span></div>
+    <details class="other"><summary>Werk je op een andere computer verder?</summary>
+      <p class="muted small" style="margin:6px 0">Je vorige oefeningen staan enkel op de computer waar je ze maakte. Vraag een <b>doorgangscode</b> aan je leerkracht en typ ze hier.</p>
+      <form id="f-dg" class="row"><input class="txt" id="in-dg" placeholder="DG-…" style="max-width:200px" autocomplete="off"><button class="btn small" type="submit">Ga verder</button></form><div class="err" id="err-dg"></div></details>
+  </section>
+  <h2 class="sech">Jouw traject</h2>
+  <p class="muted">Je traject heeft <b>${real.length}</b> oefeningen. Je maakt ze in deze volgorde. De volgende gaat pas open als je de vorige hebt ingediend. Elke oefening is een andere lange tekst waarin je al jouw onderdelen oefent. Blijf je bij oefening 2 onder ${PAS}/10, dan volgt nog een 3de oefening.</p>
+  <div class="tgrid">${T.map((x,i)=>tcard(x, i, cur, sel)).join("")}</div>
+  <p class="howbar"><b>Zo werkt elke oefening:</b> 1 download je eigen opgave · 2 maak de opdracht in ${PROG[PROGRAMMA]} · 3 laad je bestand op en lees de feedback (verbeter en laad opnieuw op) · 4 leg uit in je eigen woorden · 5 dien in via Forms en typ het woord dat Forms je toont.</p>
+  ${sel? exCard(sel, T) : `<section class="card"><h3>Alles klaar 🎉</h3><p class="muted" style="margin-top:6px">Je hebt al je oefeningen gemaakt en ingediend. Goed gedaan!</p></section>`}
+  ${LEERKRACHT? teacherCard() : ""}`;
+  bindMain(); bindTeacher();
+}
+const ofN = (e, T) => e.nr===3? "extra oefening" : `oefening ${e.nr} van 2`;
+function tcard(x, i, cur, sel){
+  const e=x.e, s=S.ex[e.id]||{}, inf=[modsOf(S.mask).map(k=>THEMES.find(t=>t.k===k).name.split(" ")[0].toLowerCase()).join(" · ")], head=`<b>${i+1} · ${esc(x.t.name)}</b> <span class="of">(${e.nr===3? "extra oefening" : "oefening "+e.nr})</span><span class="kw">${esc(inf[0])}</span>`;
+  if(x.maybe) return `<div class="tc maybe">${head}<span class="stt">enkel als oefening 2 onder ${PAS}/10 blijft</span></div>`;
+  if(isDone(s)) return `<div class="tc done${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">✓ ingediend${s.doorgang? " (doorgang)" : " · "+fmt(s.best)+"/10"}</span><button class="btn ghost small" data-sel="${e.id}">Bekijk</button></div>`;
+  if(cur && cur.e.id===e.id) return `<div class="tc now${sel&&sel.e.id===e.id?" sel":""}">${head}<span class="stt">▶ ${s.tries? "nu bezig" : "nu aan de beurt"}</span><button class="btn small" data-sel="${e.id}">Ga verder</button></div>`;
+  return `<div class="tc lock">${head}<span class="stt">🔒 vergrendeld</span></div>`;
+}
+function ring(v){ const pct=Math.max(0,Math.min(100,v*10)); const c= v>=PAS? "var(--ok)" : "var(--acc)"; return `<div class="ring" style="background:conic-gradient(${c} 0 ${pct}%,var(--line) 0)"><span>${fmt(v)}</span></div>`; }
+function exCard(x, T){
+  const e=x.e, t=x.t, s=X(e.id), nm=fileName(e), v=variantOf(S.name, e.id), pos=T.filter(y=>!y.maybe).indexOf(x)+1, nreal=T.filter(y=>!y.maybe).length;
+  const dlName = `Opgave_${e.id}.${e.ext}`, mods=modsOf(S.mask), mine=themesOf(S.mask);
+  const VV={...((e.v&&e.v[v])||{})}; VV.h1first=(VV.h1||[""])[0];
+  const sub=str=>String(str).replace(/\{(\w+)\}/g,(m,k)=> VV[k]!==undefined? esc(VV[k]) : m);
+  const hulp = e.nr===1, name = k => THEMES.find(t=>t.k===k).name;
+  const taken = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].opdracht.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
+  const uitleg = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].steps.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).join("");
+  return `<section class="card ex" id="excard">
+    <div class="exhead"><span class="badge">${pos}</span><span class="tag">Oefening ${pos} van ${nreal}</span></div>
+    <h2 class="extitle">${esc(VV.topic)}: een lange tekst afwerken <span class="of">(${ofN(e,T)})</span></h2>
+    <div class="spills"><span>1 Opgave</span><span>2 Word</span><span>3 Opladen</span><span>4 Uitleg</span><span>5 Indienen</span></div>
+    ${isDone(s)? `<p class="tag okt">${s.doorgang? "doorgang" : "ingediend ✓"}</p>` : ""}
+    <div class="why"><b>Waarom oefen je dit?</b><span>In je Word-taken van trimester 1 haalde je minder dan 60% voor: <b>${mine.map(t=>esc(t.name)).join(", ")}</b>. ${mine.map(t=>esc(INFO[t.k][1])).join(" ")}${mods.length>mine.length? " Voor een inhoudsopgave heb je kopstijlen nodig, daarom oefen je die ook." : ""}</span></div>
+    <div class="mode ${hulp? "help" : ""}">${hulp? `<b>Oefening 1: met uitleg.</b> Onder de opdracht staat hoe je elk onderdeel aanpakt. Lees het goed: bij de volgende oefening krijg je die uitleg niet meer.` : `<b>Oefening ${e.nr}: zonder hulp.</b> Dit is een andere tekst met andere getallen. In de vorige oefening kreeg je uitleg. Nu doe je alles zelf. Na het opladen krijg je wel feedback.`}</div>
+    <div class="sec"><h3>1 · Jouw persoonlijke opgave</h3>
+      <p class="small">Tekst: <b>${esc(VV.title)}</b>. Je klasgenoten hebben misschien een andere tekst of andere getallen. Werk dus altijd in <b>je eigen</b> bestand.</p>
+      <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}.${e.ext}" download="${esc(dlName)}">Download mijn opgave</a></div>
+      <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>Word › Remediëring</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
+    <div class="sec"><h3>2 · Opdracht in Word</h3>
+      <ol class="olist">${taken.join("")}</ol>
+      ${hulp? `<details class="help" open><summary>Uitleg: zo doe je het</summary><ol class="steps">${uitleg}</ol></details>` : ""}</div>
+    <div class="sec"><h3>3 · Laad je bestand op en lees de feedback</h3>
+      <p class="small">Sla je bestand op in Word (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies het hieronder. De site kijkt je echte bestand na. Je mag verbeteren en opnieuw opladen. Indienen kan vanaf <b>${PAS}/10</b> of na <b>${MAXPOGING}</b> pogingen.</p>
+      <label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span>
+        <input type="file" id="up" accept=".${e.ext}" hidden></label>
+      <div id="res">${resHTML(e)}</div></div>
+    ${uitlegHTML(e)}
+    ${indienHTML(e)}
+  </section>`;
+}
+const vraagOf = e => { const m=themesOf(S.mask).map(t=>t.k); return MODS[m[(e.nr-1)%m.length]].vraag; };
+function uitlegHTML(e){
+  const s=S.ex[e.id]||{}; if(s.doorgang) return "";
+  return `<div class="sec"><h3>4 · Leg uit in je eigen woorden</h3>
+    <label class="f">${esc(vraagOf(e))}<textarea class="txt" id="uitleg" rows="3" spellcheck="true" ${s.rcode? "readonly" : ""} placeholder="Typ hier zelf je uitleg. Plakken werkt hier niet.">${esc(s.uitleg||"")}</textarea></label>
+    <span class="muted small" id="wc"></span><div class="warn" id="pastewarn" hidden>Plakken werkt hier niet: typ je uitleg zelf. Je leerkracht ziet dat je probeerde te plakken.</div></div>`;
+}
+function indienHTML(e){
+  const s=S.ex[e.id]||{}; if(s.doorgang) return "";
+  if(!s.rcode){
+    const ok=klaar(s);
+    return `<div class="sec"><h3>5 · Indienen via Forms</h3>
+      ${ok? `<p class="small">Je bestand is klaar om in te dienen. Schrijf eerst je uitleg (stap 4, minstens 12 woorden) en maak dan je resultaatcode.</p>` : `<p class="small">Je kunt nog niet indienen: laad je bestand op (stap 3) tot je ${PAS}/10 haalt of ${MAXPOGING} pogingen deed, en schrijf je uitleg (minstens 12 woorden).</p>`}
+      <div class="row"><button class="btn small" id="b-code" ${ok? "" : "disabled"}>Maak mijn resultaatcode</button></div><div class="err" id="err-u"></div></div>`; }
+  const formsOk = !!FORMS.url;
+  return `<div class="sec"><h3>5 · Indienen via Forms</h3><div class="lockbox">
+    <span>Jouw resultaatcode:</span><span class="codeout" id="rcode">${esc(s.rcode)}</span>
+    <ol class="steps small"><li>Klik op <b>Open Forms</b>. Je code wordt meteen gekopieerd.</li><li>Plak je code (Ctrl+V) bij <b>Resultaatcode</b>. Klik daarna hier op <b>Kopieer mijn uitleg</b> en plak die bij <b>Uitleg</b>.</li><li>Voeg je bestand <code>${esc(fileName(e))}</code> toe en klik op <b>Verzenden</b>.</li><li>Forms toont dan een woord. Typ dat woord hieronder.</li></ol>
+    <div class="row">${formsOk? `<a class="btn small" id="b-forms" href="${esc(FORMS.url)}" target="_blank" rel="noopener">Open Forms</a>` : `<span class="warn">Je leerkracht heeft het formulier nog niet gekoppeld.</span>`}<button class="btn ghost small" id="b-cu">Kopieer mijn uitleg</button><button class="btn ghost small" id="b-cc">Kopieer code</button></div>
+    ${isDone(s)? `<p class="tag" style="justify-self:start">Ingediend ✓</p>` : `<form id="f-w" class="row"><input class="txt" id="in-w" placeholder="Het woord uit Forms" style="max-width:240px" autocomplete="off"><button class="btn small" type="submit">${FORMS.woord? "Volgende oefening" : "Volgende oefening (test)"}</button></form><div class="err" id="err-w"></div>`}
+  </div></div>`;
+}
+function resHTML(e){
+  const s=S.ex[e.id]||{}, R=CHK[e.id];
+  if(s.doorgang) return `<p class="muted">Deze oefening werd op een andere computer gemaakt.</p>`;
+  if(!s.tries) return "";
+  const list = R? R.res : (s.items||[]);
+  const bad = list.filter(r=>!r.ok), sc = R? R.score : s.last;
+  const left = MAXPOGING - s.tries;
+  const msg = (s.best||0)>=PAS? `Goed zo! ${bad.length? "Je mag nog verbeteren en opnieuw uploaden, of hieronder verder gaan." : ""}` :
+              left>0? `Verbeter je bestand, bewaar het opnieuw en upload het nog eens. ${left===1? "Nog 1 poging" : "Nog "+left+" pogingen"} voor je sowieso verder mag.` : `Je mag nu verder. Je beste score (${fmt(s.best)}/10) telt. Lees de tips goed: ze helpen je bij de volgende oefening.`;
+  return `<div class="res ${bad.length? (sc>=PAS?"good":"bad") : "good"}" role="status"><div class="score">${ring(sc)}<div><b>${fmt(sc)} / 10${bad.length? ` · nog ${bad.length} fout${bad.length>1?"en":""}` : " · alles juist!"}</b><br><span class="muted small">${R? esc(R.name)+" · " : ""}poging ${s.tries} · beste score ${fmt(s.best)}/10</span><br><span class="small">${msg}</span></div></div>
+    <ul>${list.map(r=>`<li class="${r.ok?"ok":"no"}"><span class="i">${r.ok?"✓":"✗"}</span><span>${esc(r.t)}${r.tip? `<span class="tip">Tip: ${esc(r.tip)}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+}
+function loginCard(){
+  return `<section class="card"><h2 style="font-size:1.45rem;font-weight:600">Start je remediëring</h2>
+    <p class="muted" style="margin-top:6px">Je leerkracht gaf je een <b>persoonlijke code</b> die begint met <b>WT1</b>. Met die code oefen je enkel de onderdelen van Word waarop je in trimester 1 minder dan 60% haalde. (Je code voor Excel en PowerPoint begint met T1 en werkt hier niet.)</p>
+    <form id="f-in" class="login" novalidate>
+      <label class="f">Voornaam en achternaam<input class="txt" id="in-name" autocomplete="name" value="${esc(S.name)}" placeholder="bv. Lotte Peeters"></label>
+      <label class="f">Klas<input class="txt" id="in-klas" value="${esc(S.klas)}" placeholder="bv. 325"></label>
+      <label class="f">Code<input class="txt" id="in-code" autocomplete="off" placeholder="WT1-XXXX-XX"></label>
+      <button class="btn" type="submit">Start</button>
+    </form><div class="err" id="err-in" role="alert"></div></section>`;
+}
+function bindLogin(){
+  const f=$("#f-in"); if(!f) return;
+  f.addEventListener("submit", ev=>{ ev.preventDefault();
+    const name=$("#in-name").value.trim().replace(/\s+/g," "), klas=$("#in-klas").value.trim(), code=$("#in-code").value.trim().toUpperCase(), m=readCode(code), err=$("#err-in");
+    if(name.split(" ").length<2){ err.textContent="Typ je voornaam én achternaam."; return; }
+    if(!klas){ err.textContent="Typ je klas."; return; }
+    if(!m){ err.textContent="Die code klopt niet. Kijk ze na (letters en cijfers) of vraag ze opnieuw aan je leerkracht."; return; }
+    const prev = store.get("wt1:"+norm(name)) || {};
+    const c=code.replace(/\s|-/g,"").replace(/^WT1/,"");
+    S = { name, klas, mask:m, code:`WT1-${c.slice(0,4)}-${c.slice(4)}`, ex: prev.mask===m? (prev.ex||{}) : {}, author: prev.author||"", sel:null }; save(); render(); });
+}
+function bindMain(){
+  $("#b-out").addEventListener("click", ()=>{ S.mask=0; render(); });
+  app.querySelectorAll("[data-sel]").forEach(b=>b.addEventListener("click", ()=>{ S.sel=b.dataset.sel; render(); $("#excard").scrollIntoView({behavior:"smooth", block:"start"}); }));
+  const T=traject(), cur=T.find(x=>!x.maybe && !isDone(S.ex[x.e.id])), sel=(S.sel && T.find(x=>x.e.id===S.sel)) || cur;
+  $("#f-dg").addEventListener("submit", ev=>{ ev.preventDefault(); const v=$("#in-dg").value.toUpperCase().replace(/\s/g,""), m=v.match(/^DG-?([A-Z]{3}\d)-?([0-9A-Z]{3})$/);
+    if(!m || doorCheck(S.name, m[1])!==m[2] || !OEF.some(e=>e.id===m[1])){ $("#err-dg").textContent="Die doorgangscode klopt niet (of hoort bij een andere naam)."; return; }
+    for(const x of traject()){ if(x.e.id===m[1]) break; if(!isDone(S.ex[x.e.id])){ X(x.e.id).doorgang=true; } }
+    S.sel=null; save(); render(); });
+  if(!sel) return; const e=sel.e, s=X(e.id);
+  $("#b-dl").addEventListener("click", ()=>{ if(!s.dl){ s.dl=Date.now(); save(); } });
+  const up=$("#up"), drop=$("#drop");
+  up.addEventListener("change", ()=>{ if(up.files[0]) upload(e, up.files[0]); });
+  drop.addEventListener("dragover", ev=>{ ev.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", ()=>drop.classList.remove("over"));
+  drop.addEventListener("drop", ev=>{ ev.preventDefault(); drop.classList.remove("over"); const f=ev.dataTransfer.files[0]; if(f) upload(e, f); });
+  const ta=$("#uitleg");
+  if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden${n<12? " · nog minstens "+(12-n) : " ✓"}`; };
+    wc(); ta.addEventListener("keydown", ev=>{ if(ev.key.length===1 || ev.key==="Backspace") s.keys=(s.keys||0)+1; });
+    const block = ev=>{ ev.preventDefault(); s.pasted=(s.pasted||0)+1; $("#pastewarn").hidden=false; save(); };
+    ta.addEventListener("paste", block); ta.addEventListener("drop", block);
+    ta.addEventListener("input", ()=>{ s.uitleg=ta.value; wc(); save(); });
+    const bc=$("#b-code"); if(bc) bc.addEventListener("click", ()=>{ const u=ta.value.trim(), n=u.split(/\s+/).filter(Boolean).length;
+      if(n<12){ $("#err-u").textContent="Schrijf minstens 12 woorden, in je eigen woorden."; return; }
+      if(/^(.)\1+$/.test(u.replace(/\s/g,"")) || new Set(u.toLowerCase().split(/\s+/)).size<6){ $("#err-u").textContent="Schrijf een echte uitleg."; return; }
+      s.uitleg=u; finishCode(e); save(); render(); }); }
+  const cc=$("#b-cc"), cu=$("#b-cu"), bf=$("#b-forms");
+  const copy = (t, btn) => { (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ if(btn){ const o=btn.textContent; btn.textContent="Gekopieerd ✓"; setTimeout(()=>btn.textContent=o,1500); } }).catch(()=>{}); };
+  if(cc) cc.addEventListener("click", ()=>copy(s.rcode, cc));
+  if(cu) cu.addEventListener("click", ()=>copy(s.uitleg, cu));
+  if(bf) bf.addEventListener("click", ()=>copy(s.rcode));
+  const fw=$("#f-w"); if(fw) fw.addEventListener("submit", ev=>{ ev.preventDefault(); const w=$("#in-w").value;
+    if(FORMS.woord && wordHash(w)!==FORMS.woord){ $("#err-w").textContent="Dat is niet het woord dat Forms toont na het verzenden. Heb je al op Verzenden geklikt?"; return; }
+    s.sent=Date.now(); S.sel=null; save(); render(); window.scrollTo({top:0, behavior:"smooth"}); });
+}
+async function upload(e, file){
+  const s=X(e.id), box=$("#res"); if(box) box.innerHTML=`<p class="muted">Bezig met nakijken…</p>`;
+  const r = await NK.check(file, {...e, mods:modsOf(S.mask)}, fileName(e));
+  const tot=r.res.reduce((a,x)=>a+x.w,0), ok=r.res.filter(x=>x.ok).reduce((a,x)=>a+x.w,0);
+  const score = Math.round(ok/Math.max(tot,1)*20)/2;
+  const m=r.meta||{}, fl=new Set(s.flags||[]);
+  // signalen (geen bewijs!) voor de leerkracht
+  const by=(m.lastBy||"").trim();
+  if(m.app!==undefined){
+    if(/openpyxl|python|libreoffice|google|wps|numbers|keynote/i.test(m.app||"") || !by || /^oefenhoek$/i.test(by)) fl.add("M");
+    if(by && !/^oefenhoek$/i.test(by)){ if(!S.author) S.author=by; else if(norm(S.author)!==norm(by)) fl.add("A"); }
+    const want=variantOf(S.name, e.id); if(m.variant!==undefined && (m.variant<0 || m.variant!==want)) fl.add("K");
+    if(e.ext!=="xlsx" && m.totalTime!=null && m.totalTime<2 && score>=PAS) fl.add("S");
+  }
+  if(score>=PAS && s.dl && (Date.now()-s.dl)/60000 < MIN_MINUTEN && !(s.best>=PAS)) fl.add("S");
+  s.tries=(s.tries||0)+1; s.last=score; s.best=Math.max(s.best||0, score); s.flags=[...fl];
+  s.items=r.res.map(x=>({ok:x.ok,t:x.t,tip:x.tip})); s.rcode="";
+  CHK[e.id]={name:file.name, res:r.res, score}; S.sel=e.id; save(); render();
+  const nb=$("#res"); if(nb) nb.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function finishCode(e){ const s=X(e.id); const fl=new Set(s.flags||[]);
+  if(s.pasted || (s.uitleg||"").length > (s.keys||0)+15) fl.add("P");
+  s.flags=[...fl]; const f=[...fl].sort().join("")||"0";
+  const body=`${e.id}-${Math.round(s.best*10)}-${s.tries}-${f}`; s.rcode=`${body}-${resCheck(S.name,S.klas,body)}`; }
+
+/* ---------- voor de leerkracht (?leerkracht) ---------- */
+function teacherCard(){
+  return `<section class="card teacher"><h3>Voor de leerkracht</h3>
+    <p class="muted" style="margin-top:4px">Testcode met alle onderdelen: <b>${makeCode(FULL-1)}</b></p>
+    <h4 style="margin-top:14px">Een code maken voor een leerling</h4>
+    <form id="f-mk" style="margin-top:8px;display:grid;gap:6px">${THEMES.map((t,i)=>`<label class="small"><input type="checkbox" value="${i}"> ${esc(t.name)}</label>`).join("")}
+      <div class="row"><button class="btn small" type="submit">Maak code</button></div></form><div id="out-mk"></div>
+    <h4 style="margin-top:14px">Een leerlingcode bekijken en een doorgangscode maken</h4>
+    <form id="f-t" class="row" style="margin-top:8px"><input class="txt" id="in-tn" placeholder="Voornaam Achternaam" style="max-width:220px"><input class="txt" id="in-t" placeholder="WT1-…" style="max-width:170px"><button class="btn small" type="submit">Toon traject</button></form>
+    <div id="out-t"></div>
+    <h4 style="margin-top:16px">Een resultaatcode controleren</h4>
+    <form id="f-r" class="row" style="margin-top:8px"><input class="txt" id="in-rn" placeholder="Voornaam Achternaam" style="max-width:200px"><input class="txt" id="in-rk" placeholder="Klas" style="max-width:90px"><input class="txt" id="in-rc" placeholder="WRD1-85-2-0-XXXX" style="max-width:230px"><button class="btn small" type="submit">Controleer</button></form>
+    <div id="out-r"></div>
+    <table class="flagtbl" style="margin-top:10px"><tr><th colspan="2">Letters in de resultaatcode (signalen, geen bewijs)</th></tr>
+      <tr><td>0</td><td>niets opvallends</td></tr>
+      <tr><td>P</td><td>uitleg: probeerde te plakken, of de tekst kwam er sneller bij dan er getypt werd</td></tr>
+      <tr><td>S</td><td>erg snel klaar (minder dan ${MIN_MINUTEN} minuten na het downloaden, of in Word amper bewerkingstijd)</td></tr>
+      <tr><td>M</td><td>het bestand werd niet in Word bewaard (door een programma of andere app gemaakt)</td></tr>
+      <tr><td>A</td><td>het bestand werd bewaard door een andere gebruiker dan bij eerdere oefeningen</td></tr>
+      <tr><td>K</td><td>dit is niet de eigen opgave van de leerling (cijfers/onderwerp van een andere leerling)</td></tr></table>
+    <h4 style="margin-top:16px">Forms-woord</h4>
+    <form id="f-fw" class="row" style="margin-top:8px"><input class="txt" id="in-fw" placeholder="het woord in je Forms-bedankbericht" style="max-width:260px"><button class="btn small" type="submit">Maak code</button></form><div id="out-fw"></div>
+    <h4 style="margin-top:16px">Alle opgaven</h4>
+    <table><tr><th>Oefening</th><th>Teksten (v0 · v1 · v2)</th><th>Varianten</th></tr>${OEF.map(e=>`<tr><td>${e.id} · ${esc(e.titel)}</td><td>${e.v.map(x=>esc(x.topic)).join(" · ")}</td><td>${[0,1,2].map(v=>`<a href="opgaven/${e.id}-v${v}.${e.ext}" download>v${v}</a>`).join(" ")}</td></tr>`).join("")}</table></section>`;
+}
+function bindTeacher(){ const f=$("#f-t"); if(!f) return;
+  $("#f-mk").addEventListener("submit", ev=>{ ev.preventDefault(); const mask=[...$("#f-mk").querySelectorAll("input:checked")].reduce((a,c)=>a+2**+c.value,0);
+    $("#out-mk").innerHTML = mask? `<p style="margin-top:6px">Code: <span class="codeout">${makeCode(mask, Math.floor(Math.random()*40))}</span></p>` : `<p class="err">Vink minstens één onderdeel aan.</p>`; });
+  f.addEventListener("submit", ev=>{ ev.preventDefault(); const m=readCode($("#in-t").value), n=$("#in-tn").value.trim();
+    if(!m){ $("#out-t").innerHTML=`<p class="err">Ongeldige code.</p>`; return; }
+    const v=variantOf(n), rows=[`<tr><td colspan="4">Onderdelen: <b>${modsOf(m).map(k=>esc(THEMES.find(t=>t.k===k).name)).join(", ")}</b></td></tr>`].concat(OEF.map(e=>`<tr><td>Word</td><td>${n.split(/\s+/).length>1? esc(e.v[v].topic) : ""}</td><td>${e.id} · ${esc(e.titel)}${e.nr===3?" <span class='muted'>(enkel als oef 2 &lt; "+PAS+")</span>":""}</td><td>${n.split(/\s+/).length>1? `<b>DG-${e.id}-${doorCheck(n,e.id)}</b>` : "<span class='muted'>typ een naam</span>"}</td></tr>`));
+    $("#out-t").innerHTML = `<table><tr><th></th><th>Tekst</th><th>Oefening</th><th>Doorgangscode (opent deze oefening)</th></tr>${rows.join("")}</table>`; });
+  $("#f-r").addEventListener("submit", ev=>{ ev.preventDefault(); const c=$("#in-rc").value.trim().toUpperCase(), m=c.match(/^([A-Z]{3}\d)-(\d+)-(\d+)-([0A-Z]+)-([0-9A-Z]{4})$/);
+    if(!m){ $("#out-r").innerHTML=`<p class="err">Dat is geen resultaatcode.</p>`; return; }
+    const ok = resCheck($("#in-rn").value, $("#in-rk").value, `${m[1]}-${m[2]}-${m[3]}-${m[4]}`)===m[5], e=OEF.find(x=>x.id===m[1]);
+    $("#out-r").innerHTML = ok? `<p style="margin-top:8px"><span class="tag">geldig</span> ${esc(e? e.titel : m[1])}: <b>${fmt(+m[2]/10)}/10</b> na ${m[3]} poging(en) · signalen: <b>${m[4]==="0"? "geen" : m[4].split("").join(", ")}</b></p>` : `<p class="err">Niet geldig voor deze naam en klas (getypt met een fout, of van iemand anders).</p>`; });
+  $("#f-fw").addEventListener("submit", ev=>{ ev.preventDefault(); const w=$("#in-fw").value.trim(); if(!w) return;
+    $("#out-fw").innerHTML=`<p class="small" style="margin-top:6px">Zet bovenaan in de pagina bij INSTELLINGEN: <code>woord:"${wordHash(w)}"</code></p>`; });
+}
+window.__t1 = { makeCode, readCode, resCheck, doorCheck, wordHash, variantOf, THEMES };
+render();
+</script>
+</body>
+</html>

@@ -476,6 +476,7 @@ body.has-toc .wrap{max-width:1480px}
 .toclist,.toclv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .tocchb{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:2px solid transparent;border-radius:14px;padding:8px;color:var(--ink)}
 .tocchb:hover{background:var(--bg)}
+a.tocchb{text-decoration:none}
 .tocchb>span{display:flex;flex-direction:column;min-width:0}
 .tocchb b{font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.15}
 .tocchb .meta{font-size:.78rem;color:var(--muted)}
@@ -1588,7 +1589,7 @@ function renderMap(){
       <form id="f-open" class="openbox" novalidate><label class="f" for="in-open">Code van je leerkracht<input class="txt" id="in-open" autocomplete="off" placeholder="bv. STIJL3"></label><button class="btn small" type="submit">Openen</button><div class="err" id="err-open"></div></form></details>
     <div><button class="btn ghost small" data-go="start">Iemand anders</button></div>` + footer();
   if(S.flash){ $("#err-open").style.color="var(--good)"; $("#err-open").textContent=S.flash; S.flash=""; }
-  $("#f-open").addEventListener("submit", e=>{ e.preventDefault(); const rm=readRemed($("#in-open").value);
+  $("#f-open").addEventListener("submit", e=>{ e.preventDefault(); if(/^\s*WT1/i.test($("#in-open").value)){ location.href="remediering-t1/"; return; } const rm=readRemed($("#in-open").value);
     if(rm){ S.prog.remed=rm; S.prog.ch="R"; save(); return renderMap(); }
     const ci=chapterByCode($("#in-open").value);
     if(ci<0){ $("#err-open").style.color=""; $("#err-open").textContent="Die code ken ik niet. Vraag ze opnieuw aan je leerkracht."; return; }
@@ -1638,6 +1639,7 @@ function remedPanel(rT0, rD0){
   if(!rT0.length) return `<section class="card chapter" role="tabpanel" aria-label="${REMED.name}">
     <div class="chhead"><span class="chnum">Na de ${REMED.toets}</span><h2>${REMED.name}</h2></div>
     <p class="muted" style="margin:0">Je leerkracht gaf je een <b>persoonlijke code</b> die begint met FN. Met die code zie je hier enkel de onderdelen waar je op de toets punten verloor. Per onderdeel maak je een korte oefening in Word, die je hier uploadt en meteen nagekeken krijgt.</p>
+    <p class="muted" style="margin:6px 0 0">Heb je een code die begint met <b>WT1</b>? Ga dan naar <a href="remediering-t1/">Remediëring trimester 1</a>.</p>
     <form id="f-remed" class="openbox" novalidate><label class="f" for="in-remed">Jouw persoonlijke code<input class="txt" id="in-remed" autocomplete="off" placeholder="bv. FN-1A2B-3C"></label><button class="btn small" type="submit">Openen</button><div class="err" id="err-remed"></div></form></section>`;
   const X=S.prog.rex||{}, done=rT.filter(t=>X[t.k]&&X[t.k].ok).length, first=rT.find(t=>!(X[t.k]&&X[t.k].ok));
   const lvBtn=n=>{ const L=LEVELS[n-1], b=S.prog.best[n]&&!S.prog.best[n].fromCode? S.prog.best[n] : null;
@@ -1667,7 +1669,7 @@ function remedPanel(rT0, rD0){
   </section>`;
 }
 function bindRemed(){
-  const f=$("#f-remed"); if(f) f.addEventListener("submit", e=>{ e.preventDefault(); const rm=readRemed($("#in-remed").value);
+  const f=$("#f-remed"); if(f) f.addEventListener("submit", e=>{ e.preventDefault(); if(/^\s*WT1/i.test($("#in-remed").value)){ location.href="remediering-t1/"; return; } const rm=readRemed($("#in-remed").value);
     if(!rm){ $("#err-remed").textContent="Die code klopt niet. Kijk ze na (letters en cijfers) of vraag ze opnieuw aan je leerkracht."; return; }
     S.prog.remed=rm; save(); renderMap(); });
   const r=$("#r-reset"); if(r) r.addEventListener("click", ()=>{ delete S.prog.remed; save(); renderMap(); });
@@ -2645,6 +2647,7 @@ function tocHTML(){
         ${(c.tasks||[]).map(t=>`<li><button data-toc-ch="${i}" class="ttask${(S.prog.tasks||{})[t.id]?" done":""}"><span class="dot" aria-hidden="true">${(S.prog.tasks||{})[t.id]?"✓":"W"}</span>${esc(t.name)}</button></li>`).join("")}</ol>` : ""}
     </li>`; }).join("")}
     <li class="tocch rem${cur==="R"?" cur":""}"><button class="tocchb" data-toc-ch="R"><i class="cn" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M15.5 8A6 6 0 0 0 4.6 6.2M4.5 12a6 6 0 0 0 10.9 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 3.5V8h-4.5M4 16.5V12h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>${REMED.name}</b><span class="meta">${rT.length? rD+" van "+rTx.length+" juist" : "Na de toets, met je code"}</span></span></button></li>
+    <li class="tocch rem"><a class="tocchb" href="remediering-t1/"><i class="cn" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M15.5 8A6 6 0 0 0 4.6 6.2M4.5 12a6 6 0 0 0 10.9 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 3.5V8h-4.5M4 16.5V12h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Remediëring trimester 1</b><span class="meta">Met je code (WT1-…)</span></span></a></li>
   </ol>`;
 }
 function shell(){
