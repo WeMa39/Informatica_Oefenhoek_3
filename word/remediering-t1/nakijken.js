@@ -32,6 +32,7 @@ const all = (el, tag) => el? [...el.getElementsByTagNameNS("*", tag)] : [];
 const atL = (el, local) => { if(!el) return null; const x=[...el.attributes].find(a=>a.localName===local); return x? x.value : null; };
 const item = (ok, t, fout, tip, w=1) => ({ok:!!ok, t: ok? t : t + (fout? " – " + fout : ""), tip: ok? "" : (tip||""), w});
 const fmt = n => String(Math.round(n*10)/10).replace(".",",");
+const fmt2 = n => String(Math.round(n*100)/100).replace(".",",");
 const onv = el => !!el && !/^(0|false|off)$/i.test(atL(el,"val")||"1");
 const anc = (el, tag) => { for(let x=el.parentElement; x; x=x.parentElement) if(x.localName===tag) return x; return null; };
 const inTable = el => !!anc(el,"tbl");
@@ -152,17 +153,17 @@ const C = {
   const pos = p => { const n=numOf(D,p); if(!n) return null; const d=pPr(p);
     let L=gInd("left")(d), H=gH(d); if(L===null) L=n.lvl.left||null; if(H===null && n.lvl.left) H=n.lvl.hanging;
     if(L===null) L=pget(D,p,gInd("left")); if(H===null) H=pget(D,p,gH); return {tekst:(L||0)/567, nummer:((L||0)-(H||0))/567}; };
-  const posOk = (ps, t) => ps.length>0 && ps.every(p=>{ const q=pos(p); return q && Math.abs(q.tekst-t)<=0.06 && Math.abs(q.nummer)<=0.06; });
+  const posOk = (ps, t, nr) => ps.length>0 && ps.every(p=>{ const q=pos(p); return q && Math.abs(q.tekst-t)<=0.06 && Math.abs(q.nummer-nr)<=0.06; });
   const q1=all1.map(pos).find(Boolean), q2=all2.map(pos).find(Boolean);
-  const pfout = q => q? `nu nummer op ${fmt(q.nummer)} cm en tekst op ${fmt(q.tekst)} cm` : "geen nummering";
+  const pfout = q => q? `nu nummer op ${fmt2(q.nummer)} cm en tekst op ${fmt2(q.tekst)} cm` : "geen nummering";
   return [item(!typed && all1.length, "De getypte nummers voor de titels zijn weg", all1.length? `nog ${typed} titels met een zelf getypt nummer` : "titels niet gevonden", "Verwijder de getypte nummers (1., 1.1 …): Word nummert zelf.", 0.3),
           item(ok1 && kop, "Hoofdtitels (Kop 1) zijn automatisch genummerd: 1, 2, 3 …", kop? "nog niet overal" : "geef eerst alle titels de stijl Kop 1 en Kop 2", "Klik in een hoofdtitel › Start › Lijst met meerdere niveaus › kies de lijst met Kop 1, Kop 2 (1 / 1.1).", 0.5),
           item(ok2 && kop, "Ondertitels (Kop 2) zijn genummerd op niveau 2: 1.1, 1.2 …", "nog niet overal", "Gebruik een lijst met meerdere niveaus die gekoppeld is aan Kop 1 en Kop 2: dan krijgen de ondertitels vanzelf 1.1, 1.2 ….", 0.5),
           item(ok1 && ok2 && one, "Hoofd- en ondertitels zitten in dezelfde lijst", "het zijn aparte lijsten", "Gebruik één lijst met meerdere niveaus (niet gewone nummering per titel).", 0.3),
-          item(posOk(all1,1), "Kop 1: nummer op 0 cm, tekst op 1 cm", pfout(q1), "Rechtermuisknop op het nummer van een Kop 1 › Lijstinspringing aanpassen › Positie nummer 0 cm, Tekstinspringing 1 cm.", 0.2),
-          item(posOk(all2,1.5), "Kop 2: nummer op 0 cm, tekst op 1,5 cm", pfout(q2), "Rechtermuisknop op het nummer van een Kop 2 › Lijstinspringing aanpassen › Positie nummer 0 cm, Tekstinspringing 1,5 cm.", 0.2)];
+          item(posOk(all1,V.n1x??1,V.n1n??0), `Kop 1: nummer op ${fmt2(V.n1n??0)} cm, tekst op ${fmt2(V.n1x??1)} cm`, pfout(q1), `Rechtermuisknop op het nummer van een Kop 1 › Lijstinspringing aanpassen › Positie nummer ${fmt2(V.n1n??0)} cm, Tekstinspringing ${fmt2(V.n1x??1)} cm.`, 0.2),
+          item(posOk(all2,V.n2x??1.5,V.n2n??0), `Kop 2: nummer op ${fmt2(V.n2n??0)} cm, tekst op ${fmt2(V.n2x??1.5)} cm`, pfout(q2), `Rechtermuisknop op het nummer van een Kop 2 › Lijstinspringing aanpassen › Positie nummer ${fmt2(V.n2n??0)} cm, Tekstinspringing ${fmt2(V.n2x??1.5)} cm.`, 0.2)];
  },
- inhoud(D, V){
+ inhoud(D, V, mods=[]){
   const isTocInstr = s => /^\s*TOC\b/i.test(s||"");
   const instr = all(D.body,"instrText").filter(i=>isTocInstr(i.textContent)), simple=all(D.body,"fldSimple").filter(f=>isTocInstr(atL(f,"instr")));
   const sdts = all(D.body,"sdt").filter(s=>all(s,"docPartGallery").some(g=>/table of contents/i.test(atL(g,"val")||"")));
@@ -176,6 +177,16 @@ const C = {
   const ch=[...D.body.children], tocEl=top(sdts[0]||instr[0]||simple[0]);
   const h1 = ch.find(c=>c.localName==="p" && hkey(ptext(c))===hkey(V.h1[0]) && !isTocStyle(D,c));
   res.push(item(!!h1 && ch.indexOf(tocEl) < ch.indexOf(h1), "De inhoudsopgave staat vóór de eerste hoofdtitel", "ze staat op een andere plaats", `Zet de inhoudsopgave op een lege lijn vóór '${V.h1[0]}'.`, 0.5));
+  if(V.numToc && mods.includes("nummering")){
+    /* na het nummeren moet de inhoudsopgave bijgewerkt zijn: dan staan de nummers (1, 2 … en 1.1 …) voor de titels */
+    const ptab = p => all(p,"r").map(r=>[...r.children].map(c=>c.localName==="t"? c.textContent : c.localName==="tab"? " " : "").join("")).join("");
+    const tocPs = [...sdts.flatMap(x=>all(x,"p")), ...bodyPars(D).filter(p=>isTocStyle(D,p))];
+    const entry = t => tocPs.find(p=>normT(ptab(p)).includes(hkey(t)));
+    const e1=entry(V.h1[0]), e2=entry(V.h2[0]);
+    const ok = !!e1 && !!e2 && /^\s*1\.?\s/.test(normT(ptab(e1))) && /^\s*1\.1\.?\s/.test(normT(ptab(e2)));
+    res.forEach(x=>x.w*=0.8);
+    res.push(item(ok, "De inhoudsopgave is bijgewerkt na het nummeren: de nummers staan erin", "nog niet", "Klik in de inhoudsopgave › Tabel bijwerken › Hele tabel bijwerken.", 0.4));
+  }
   return res;
  },
  lettertype(D, V){
@@ -222,14 +233,15 @@ const C = {
  },
  tabel(D, V, mods){
   const S=bestTable(D,V); if(!S) return [item(false,"Er staat een tabel in je document","","Invoegen › Tabel › kies 3 kolommen en 4 rijen.",2)];
-  const extra=S.trs.length===5 && kids(S.trs[4],"tc").length===1 && mods.includes("tabelopmaak");
-  const dimOk = (S.trs.length===4 || extra) && S.ncol===3;
+  const nr=V.nrij||4, nc=V.ncol||3;
+  const extra=S.trs.length===nr+1 && kids(S.trs[nr],"tc").length===1 && mods.includes("tabelopmaak");
+  const dimOk = (S.trs.length===nr || extra) && S.ncol===nc;
   const want=V.cells.flat(), miss=want.filter(w=>!S.cells.includes(normT(w)));
   const r0=S.trs[0], bold = r0 && all(r0,"b").some(onv);
   const shd = r0 && all(r0,"shd").some(s=>{ const f=(atL(s,"fill")||"").toLowerCase(); return f && f!=="auto" && f!=="ffffff"; });
   const tp=kid(S.t,"tblPr"), ts=tp&&kid(tp,"tblStyle"), lk=tp&&kid(tp,"tblLook");
   const styled = ts && !/^(tablegrid|tabelraster|normaltable|standaardtabel)$/i.test(atL(ts,"val")||"") && lk && (atL(lk,"firstRow")==="1" || atL(lk,"firstRow")==="true" || ((parseInt(atL(lk,"val")||"0",16))&0x20));
-  return [item(dimOk, "De tabel heeft 3 kolommen en 4 rijen", `nu ${S.trs.length} rijen en ${S.ncol} kolommen`, "Invoegen › Tabel › 3×4. Een rij te veel? Rechtermuisknop › Verwijderen › Rij verwijderen.", 0.6),
+  return [item(dimOk, `De tabel heeft ${nc} kolommen en ${nr} rijen`, `nu ${S.trs.length} rijen en ${S.ncol} kolommen`, `Invoegen › Tabel › ${nc}×${nr}. Een rij te veel? Rechtermuisknop › Verwijderen › Rij verwijderen.`, 0.6),
           item(!miss.length, "Alle gegevens staan in de juiste cellen", `niet gevonden: ${miss.slice(0,4).join(", ")}${miss.length>4? " …" : ""}`, `Typ elk woord in een eigen cel (met Tab naar de volgende cel): ${V.kop}; ${V.rijen}.`, 0.8),
           item(!!(bold||shd||styled), "De eerste rij is opgemaakt (vet of opvulkleur)", "nog niet", "Selecteer de eerste rij › Start › Vet, of Tabelontwerp › Arcering.", 0.6)];
  },
@@ -292,26 +304,48 @@ const C = {
     const pp=pPr(p), ind=pp&&kid(pp,"ind");
     const left = ind && (atL(ind,"left")!==null || atL(ind,"start")!==null)? +(atL(ind,"left")??atL(ind,"start")) : n.lvl.left;
     const hang = ind && (atL(ind,"hanging")!==null || atL(ind,"firstLine")!==null)? +(atL(ind,"hanging")||0)-+(atL(ind,"firstLine")||0) : n.lvl.hanging;
-    if(!(Math.abs(left-567)<=30 && Math.abs(left-hang)<=30)) indBad.push(it); }
+    const T=(V.opsT??0)*567, X=(V.opsX??1)*567;
+    if(!(Math.abs(left-X)<=30 && Math.abs((left-hang)-T)<=30)) indBad.push(it); }
   const head=`De vier lijnen onder '${V.lijstkop}' hebben opsommingstekens`;
-  if(bad.length) return [item(false, head, `nog niet bij: ${bad.join(", ")}`, "Selecteer de vier lijnen › Start › Opsommingstekens.", 1.2), item(false,"Opsommingsteken op 0 cm, tekst op 1 cm","","",0.8)];
+  if(bad.length) return [item(false, head, `nog niet bij: ${bad.join(", ")}`, "Selecteer de vier lijnen › Start › Opsommingstekens.", 1.2), item(false,`Opsommingsteken op ${fmt2(V.opsT??0)} cm, tekst op ${fmt2(V.opsX??1)} cm`,"","",0.8)];
   return [item(!nr.length, head, "je koos nummering (1, 2, 3) in plaats van opsommingstekens", "Selecteer de lijnen › Start › Opsommingstekens (het knopje links van Nummering).", 1.2),
-          item(!indBad.length, "Opsommingsteken op 0 cm, tekst op 1 cm", "nog niet", "Selecteer de lijnen › rechtermuisknop › Lijstinspringing aanpassen › positie opsommingsteken 0 cm, tekstinspringing 1 cm.", 0.8)];
+          item(!indBad.length, `Opsommingsteken op ${fmt2(V.opsT??0)} cm, tekst op ${fmt2(V.opsX??1)} cm`, "nog niet", `Selecteer de lijnen › rechtermuisknop › Lijstinspringing aanpassen › positie opsommingsteken ${fmt2(V.opsT??0)} cm, tekstinspringing ${fmt2(V.opsX??1)} cm.`, 0.8)];
  },
  afbeelding(D, V){
   const R=bestPic(D,V); if(!R) return [item(false,"Er staat een afbeelding in je document","","Invoegen › Afbeeldingen › Onlineafbeeldingen (of een eigen foto).",2)];
-  return [item(true,"Er staat een afbeelding in je document","","",1),
+  if(!V.wrap) return [item(true,"Er staat een afbeelding in je document","","",1),
           item(R.ok, `De afbeelding is ongeveer ${V.bw} cm breed`, `ze is ${fmt(R.cm)} cm breed`, `Klik op de afbeelding › Afbeeldingsopmaak › Grootte › breedte ${V.bw} cm (laat de hoogte meeschalen).`, 0.5),
           item(R.c, "De afbeelding is gecentreerd", "nog niet", "Klik op de afbeelding › Start › Centreren (Ctrl+E).", 0.5)];
+  /* afbeelding in de tekst: zwevend (anchor) met de gevraagde tekstterugloop, aan de juiste kant, in het juiste hoofdstuk */
+  const host=kid(R.d,"anchor"), WR={"Vierkant":["wrapSquare"],"Contour":["wrapTight"],"Door":["wrapThrough"]}[V.wrap]||["wrapSquare"];
+  const wrapOk = !!host && WR.some(w=>kid(host,w));
+  const ph=host&&kid(host,"positionH"), al=ph&&kid(ph,"align"), po=ph&&kid(ph,"posOffset");
+  let off = po? +po.textContent/360000 : null; if(off!==null && /^page$/.test(atL(ph,"relativeFrom")||"")) off -= (V.cmn||2);
+  const tw = 21 - 2*(V.cmn||2);
+  const kant = !!ph && (al? al.textContent.trim()===(V.afbKant==="rechts"? "right" : "left") || al.textContent.trim()===(V.afbKant==="rechts"? "outside" : "inside")
+                          : off!==null && (V.afbKant==="rechts"? off+R.cm >= tw-1.5 : off <= 1.5));
+  const ch=[...D.body.children], hi=n=>ch.findIndex(c=>c.localName==="p" && !isTocStyle(D,c) && hkey(ptext(c))===hkey(V.h1[n]));
+  const p=anc(R.d,"p"), top=(()=>{ let x=p; while(x && x.parentElement!==D.body) x=x.parentElement; return x; })(), i=ch.indexOf(top);
+  const a0=hi(V.afbHfd-1), a1=V.afbHfd<V.h1.length? hi(V.afbHfd) : ch.length;
+  const inH = a0>=0 && i>a0 && (a1<0 || i<a1);
+  return [item(true,"Er staat een afbeelding in je document","","",0.6),
+          item(R.ok, `De afbeelding is ongeveer ${V.bw} cm breed`, `ze is ${fmt(R.cm)} cm breed`, `Klik op de afbeelding › Afbeeldingsopmaak › Grootte › breedte ${V.bw} cm (laat de hoogte meeschalen).`, 0.3),
+          item(wrapOk, `Tekstterugloop: ${V.wrap}`, host? "een andere tekstterugloop" : "de afbeelding staat nog 'In lijn met tekst'", `Klik op de afbeelding › Afbeeldingsopmaak › Tekstterugloop › ${V.wrap}.`, 0.5),
+          item(wrapOk && kant, `De afbeelding staat ${V.afbKant} naast de tekst`, "nog niet", `Afbeeldingsopmaak › Positie › kies een positie aan de ${V.afbKant}kant, of sleep de afbeelding.`, 0.3),
+          item(inH, `De afbeelding staat in hoofdstuk ${V.afbHfd}`, "ze staat in een ander deel van de tekst", `Sleep de afbeelding naar een alinea van hoofdstuk ${V.afbHfd} (${V.afbHfdTitel}).`, 0.3)];
  },
  afbeeldingopmaak(D, V){
   const R=bestPic(D,V); if(!R) return [item(false,"Afbeelding gevonden om op te maken","","Voeg eerst een afbeelding in.",2)];
   const sp=all(R.d,"spPr")[0], geom=sp&&kid(sp,"prstGeom"), prst=geom? atL(geom,"prst") : "rect";
   const shadow = all(R.d,"outerShdw").length || all(R.d,"innerShdw").length || all(R.d,"prstShdw").length;
   const ln=sp&&kid(sp,"ln"), rand = !!ln && !kid(ln,"noFill") && !!(kid(ln,"solidFill") || kid(ln,"gradFill"));
+  const dik = !!ln && Math.abs((+atL(ln,"w")||0)-38100)<=3200;
+  const effOk = V.eff==="Gloed"? all(R.d,"glow").length>0 : V.eff==="Weerspiegeling"? all(R.d,"reflection").length>0 : shadow;
   return [item(prst===V.prst, `De afbeelding is bijgesneden naar de vorm ${V.vorm}`, prst==="rect"? "nog niet bijgesneden" : "een andere vorm", `Klik op de afbeelding › Afbeeldingsopmaak › pijltje onder Bijsnijden › Bijsnijden naar vorm › ${V.vorm}.`, 0.7),
-          item(rand, "De afbeelding heeft een gekleurde rand", "nog niet", "Afbeeldingsopmaak › Afbeeldingsrand › kies een kleur.", 0.6),
-          item(shadow, "De afbeelding heeft een schaduw", "nog niet", "Afbeeldingsopmaak › Afbeeldingseffecten › Schaduw › kies een buitenschaduw.", 0.7)];
+          V.rand==="3pt"? item(rand && dik, "De afbeelding heeft een rand van 3 pt", rand? `de rand is ${fmt((+atL(ln,"w")||9525)/12700)} pt` : "nog geen rand", "Afbeeldingsopmaak › Afbeeldingsrand › kies een kleur › Dikte › 3 pt.", 0.6)
+                         : item(rand, "De afbeelding heeft een gekleurde rand", "nog niet", "Afbeeldingsopmaak › Afbeeldingsrand › kies een kleur.", 0.6),
+          V.eff && V.eff!=="Schaduw"? item(effOk, `De afbeelding heeft het effect ${V.eff}`, "nog niet", `Afbeeldingsopmaak › Afbeeldingseffecten › ${V.eff} › kies een variant.`, 0.7)
+                         : item(shadow, "De afbeelding heeft een schaduw", "nog niet", "Afbeeldingsopmaak › Afbeeldingseffecten › Schaduw › kies een buitenschaduw.", 0.7)];
  },
 };
 /* basisversies voor de volledige oefening (zoals in W's eerste remediëring): enkel de eerste controles, samen weer 2 */
@@ -320,13 +354,13 @@ C.lettertype0 = (D, V) => scale(C.lettertype(D, V).slice(0,2));
 C.voettekst0 = (D, V) => scale(C.voettekst(D, V).slice(0,4));
 C.opsomming0 = (D, V) => scale(C.opsomming(D, V).slice(0,1));
 function bestTable(D, V){ const want=V.cells.flat().map(normT);
-  return all(D.body,"tbl").filter(t=>!inTable(t)).map(t=>{ const trs=kids(t,"tr"), cells=trs.flatMap(tr=>kids(tr,"tc").map(tc=>normT(ptext(tc)))); return { t, trs, ncol: Math.max(0,...trs.slice(0,4).map(tr=>kids(tr,"tc").length)), cells, hit: want.filter(w=>cells.includes(w)).length }; }).sort((a,b)=>b.hit-a.hit)[0] || null; }
+  return all(D.body,"tbl").filter(t=>!inTable(t)).map(t=>{ const trs=kids(t,"tr"), cells=trs.flatMap(tr=>kids(tr,"tc").map(tc=>normT(ptext(tc)))); return { t, trs, ncol: Math.max(0,...trs.slice(0,V.nrij||4).map(tr=>kids(tr,"tc").length)), cells, hit: want.filter(w=>cells.includes(w)).length }; }).sort((a,b)=>b.hit-a.hit)[0] || null; }
 function bestPic(D, V){ const pics=all(D.body,"drawing").filter(d=>all(d,"pic").length || all(d,"blipFill").length); if(!pics.length) return null;
   const one = d => { const host=kid(d,"inline")||kid(d,"anchor"), ext=host&&kid(host,"extent"), cm=ext? +atL(ext,"cx")/360000 : 0; let c=false;
     if(host&&host.localName==="inline"){ const p=anc(d,"p"); c = !!p && pget(D,p,gJc)==="center"; }
     else { const ph=host&&kid(host,"positionH"), al=ph&&kid(ph,"align"); c = !!al && al.textContent.trim()==="center"; }
-    return {d, cm, c, ok: Math.abs(cm-V.bwn)<=0.8}; };
-  return pics.map(one).sort((a,b)=>(b.ok+b.c)-(a.ok+a.c))[0]; }
+    return {d, cm, c, ok: Math.abs(cm-V.bwn)<=0.8, fl: !!kid(d,"anchor")}; };
+  return pics.map(one).sort((a,b)=>(V.wrap? (b.fl-a.fl)*2 : 0)+(b.ok+b.c)-(a.ok+a.c))[0]; }
 
 async function check(file, ex, expectName){
   const res=[], nm=file.name;

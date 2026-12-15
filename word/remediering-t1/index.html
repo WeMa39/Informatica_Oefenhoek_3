@@ -204,8 +204,8 @@ const BLOKKEN = [
  {id:"TKS", name:"Tekst en pagina", mods:["marges","lettertype","alinea","hoofdtitel","voettekst","pagina"]},
  {id:"STL", name:"Stijlen en inhoudsopgave", mods:["stijlen","stijlwijzigen","nummering","inhoud"]},
  {id:"OBJ", name:"Lijsten, tabellen en afbeeldingen", mods:["opsomming","tabel","tabelopmaak","afbeelding","afbeeldingopmaak"]},
- /* De volledige oefening uit de eerste remediëring (W, Rem-Word.zip): voor iedereen, als laatste oefening, alle 8 basisonderdelen. */
- {id:"VOL", name:"Volledige oefening", vol:true, mods:["marges","stijlen","inhoud","lettertype0","tabel","voettekst0","opsomming0","afbeelding"]},
+ /* De volledige oefening uit de eerste remediëring (W, Rem-Word.zip): voor iedereen, als laatste oefening, de basisonderdelen; W (15/12): met een andere tabel, een afbeelding met tekstterugloop, opsomming en nummering op een opgegeven positie, nummering ná de inhoudsopgave. */
+ {id:"VOL", name:"Volledige oefening", vol:true, mods:["marges","stijlen","inhoud","nummering","lettertype0","tabel","voettekst0","opsomming","afbeelding"]},
 ];
 /* namen van de basisversies in de volledige oefening */
 const NAAM0 = { lettertype0:"Lettertype en tekengrootte", voettekst0:"Voettekst en paginanummer", opsomming0:"Opsommingstekens" };
@@ -249,26 +249,30 @@ const MODS = {
  stijlwijzigen:{ opdracht:["<b>Wijzig de stijl Kop 1</b>: lettertype <b>{k1f}</b>, <b>{k1pt} pt</b>, een <b>andere kleur</b> dan nu, afstand <b>voor 12 pt</b> en <b>na 6 pt</b>.", "<b>Wijzig de stijl Kop 2</b>: tekengrootte <b>{k2pt} pt</b>.", "Let op: pas de <b>stijl zelf</b> aan, niet de titels één voor één met het lint."],
    steps:["Start › Stijlen › rechtermuisknop op <b>Kop 1</b> › <b>Wijzigen</b>.", "Kies {k1f}, {k1pt} en een kleur. Klik linksonder op <b>Opmaak</b> › <b>Alinea</b> › afstand Voor 12 pt, Na 6 pt › OK › OK.", "Rechtermuisknop op <b>Kop 2</b> › Wijzigen › tekengrootte {k2pt}."],
    vraag:"Wat is het voordeel van een stijl wijzigen in plaats van elke titel apart op te maken?" },
- nummering:{ opdracht:["<b>Verwijder</b> de zelf getypte nummers voor de titels (<i>1.</i>, <i>1.1</i> …).", "Nummer de titels <b>automatisch</b> met een <b>lijst met meerdere niveaus</b>: Kop 1 = 1, 2, 3 … en Kop 2 = 1.1, 1.2 …", "Stel de <b>positie</b> van de nummering in. <b>Kop 1</b>: nummer op <b>0 cm</b>, tekst op <b>1 cm</b>. <b>Kop 2</b>: nummer op <b>0 cm</b>, tekst op <b>1,5 cm</b>."],
-   steps:["Verwijder in elke titel het getypte nummer en de spatie erna.", "Klik in een titel met Kop 1 › Start › <b>Lijst met meerdere niveaus</b> › kies de lijst waarin <b>Kop 1</b> en <b>Kop 2</b> staan (1 Kop 1 / 1.1 Kop 2).", "Alle titels met Kop 1 en Kop 2 krijgen nu vanzelf hun nummer.", "Rechtermuisknop op het nummer van een titel met Kop 1 › <b>Lijstinspringing aanpassen</b> › Positie nummer <b>0 cm</b>, Tekstinspringing <b>1 cm</b> › OK.", "Doe hetzelfde bij een titel met Kop 2: Positie nummer <b>0 cm</b>, Tekstinspringing <b>1,5 cm</b>."],
+ nummering:{ opdracht:V=>["<b>Verwijder</b> de zelf getypte nummers voor de titels (<i>1.</i>, <i>1.1</i> …).", "Nummer de titels <b>automatisch</b> met een <b>lijst met meerdere niveaus</b>: Kop 1 = 1, 2, 3 … en Kop 2 = 1.1, 1.2 …", "Stel de <b>positie</b> van de nummering in. <b>Kop 1</b>: nummer op <b>{n1ns} cm</b>, tekst op <b>{n1xs} cm</b>. <b>Kop 2</b>: nummer op <b>{n2ns} cm</b>, tekst op <b>{n2xs} cm</b>."]
+     .concat(V.numToc? ["Doe dit <b>nadat</b> je de inhoudsopgave hebt ingevoegd. <b>Werk daarna de inhoudsopgave bij</b>: de nummers moeten er ook in staan."] : []),
+   steps:V=>["Verwijder in elke titel het getypte nummer en de spatie erna.", "Klik in een titel met Kop 1 › Start › <b>Lijst met meerdere niveaus</b> › kies de lijst waarin <b>Kop 1</b> en <b>Kop 2</b> staan (1 Kop 1 / 1.1 Kop 2).", "Alle titels met Kop 1 en Kop 2 krijgen nu vanzelf hun nummer.", "Rechtermuisknop op het nummer van een titel met Kop 1 › <b>Lijstinspringing aanpassen</b> › Positie nummer <b>{n1ns} cm</b>, Tekstinspringing <b>{n1xs} cm</b> › OK.", "Doe hetzelfde bij een titel met Kop 2: Positie nummer <b>{n2ns} cm</b>, Tekstinspringing <b>{n2xs} cm</b>."]
+     .concat(V.numToc? ["Klik in de inhoudsopgave › <b>Tabel bijwerken</b> › <b>Hele tabel bijwerken</b>."] : []),
    vraag:"Waarom nummer je titels automatisch in plaats van de nummers zelf te typen?" },
  inhoud:{ opdracht:["Zet vóór de eerste hoofdtitel (<i>{h1first}</i>) een <b>automatische inhoudsopgave</b>.", "Zorg dat de inhoudsopgave <b>al je hoofd- en ondertitels</b> toont: werk ze bij als je klaar bent met de titels."],
    steps:["Klik vooraan in de eerste hoofdtitel en druk op <kbd>Enter</kbd>: zo krijg je een lege lijn. Klik op die lege lijn.", "Verwijzingen › <b>Inhoudsopgave</b> › <b>Automatische tabel 1</b>.", "Pas je daarna nog titels aan? Klik in de inhoudsopgave › <b>Tabel bijwerken</b> › Hele tabel bijwerken."],
    vraag:"Hoe maak je een automatische inhoudsopgave, en wat doe je als je daarna nog een titel verandert?" },
- opsomming:{ opdracht:["Geef de vier lijnen onder <b>{lijstkop}</b> ({itemsTxt}) <b>opsommingstekens</b>.", "Zet het opsommingsteken op <b>0 cm</b> en de tekst op <b>1 cm</b>."],
-   steps:["Selecteer de vier lijnen › Start › <b>Opsommingstekens</b> (het knopje links van Nummering).", "Rechtermuisknop op de lijst › <b>Lijstinspringing aanpassen</b> › positie opsommingsteken <b>0 cm</b>, tekstinspringing <b>1 cm</b>."],
+ opsomming:{ opdracht:["Geef de vier lijnen onder <b>{lijstkop}</b> ({itemsTxt}) <b>opsommingstekens</b>.", "Zet het opsommingsteken op <b>{opsTs} cm</b> en de tekst op <b>{opsXs} cm</b>."],
+   steps:["Selecteer de vier lijnen › Start › <b>Opsommingstekens</b> (het knopje links van Nummering).", "Rechtermuisknop op de lijst › <b>Lijstinspringing aanpassen</b> › positie opsommingsteken <b>{opsTs} cm</b>, tekstinspringing <b>{opsXs} cm</b>."],
    vraag:"Wat is het verschil tussen opsommingstekens en nummering, en wanneer gebruik je welke?" },
- tabel:{ opdracht:["Voeg <b>onderaan</b> het document een <b>tabel</b> in met <b>3 kolommen</b> en <b>4 rijen</b>.", "Typ in de eerste rij: <b>{kop}</b>. Typ daaronder, elk woord in een eigen cel: {rijen}.", "Maak de <b>eerste rij vet</b> of geef ze een <b>opvulkleur</b>."],
-   steps:["Ga helemaal naar onderen (<kbd>Ctrl</kbd> + <kbd>End</kbd>) › Invoegen › <b>Tabel</b> › kies 3×4.", "Met <kbd>Tab</kbd> ga je naar de volgende cel.", "Selecteer de eerste rij › Start › <b>Vet</b> (of Tabelontwerp › <b>Arcering</b>)."],
+ tabel:{ opdracht:["Voeg <b>onderaan</b> het document een <b>tabel</b> in met <b>{ncol} kolommen</b> en <b>{nrij} rijen</b>.", "Typ in de eerste rij: <b>{kop}</b>. Typ daaronder, elk woord in een eigen cel: {rijen}.", "Maak de <b>eerste rij vet</b> of geef ze een <b>opvulkleur</b>."],
+   steps:["Ga helemaal naar onderen (<kbd>Ctrl</kbd> + <kbd>End</kbd>) › Invoegen › <b>Tabel</b> › kies {ncol}×{nrij} ({ncol} kolommen, {nrij} rijen).", "Met <kbd>Tab</kbd> ga je naar de volgende cel.", "Selecteer de eerste rij › Start › <b>Vet</b> (of Tabelontwerp › <b>Arcering</b>)."],
    vraag:"Hoe voeg je een tabel in, en hoe maak je de eerste rij duidelijk als kopregel?" },
  tabelopmaak:{ opdracht:["Geef de cellen van de <b>eerste rij</b> een <b>opvulkleur</b> met <b>witte tekst</b> en <b>centreer</b> die tekst.", "Maak <b>kolom 1</b> precies <b>{kb} cm</b> breed.", "Voeg <b>onderaan</b> een rij toe, <b>voeg de 3 cellen samen</b> en typ: <i>{bron}</i>."],
    steps:["Selecteer de eerste rij › Tabelontwerp › <b>Arcering</b> › kies een donkere kleur › Start › tekstkleur <b>wit</b> › <b>Centreren</b>.", "Klik in kolom 1 › Indeling (bij Tabelhulpmiddelen) › <b>Breedte</b>: {kb} cm.", "Klik in de laatste cel › <kbd>Tab</kbd>: er komt een rij bij. Selecteer de 3 nieuwe cellen › Indeling › <b>Cellen samenvoegen</b> › typ de tekst."],
    vraag:"Wanneer voeg je cellen van een tabel samen? Geef een voorbeeld." },
- afbeelding:{ opdracht:["Voeg een <b>passende afbeelding</b> in over {key}.", "Maak de afbeelding ongeveer <b>{bw} cm breed</b>.", "<b>Centreer</b> de afbeelding."],
-   steps:["Invoegen › <b>Afbeeldingen</b> › Onlineafbeeldingen (of een eigen foto).", "Afbeeldingsopmaak › Grootte › breedte <b>{bw} cm</b> (de hoogte past zich vanzelf aan).", "Klik op de afbeelding › Start › <b>Centreren</b> (<kbd>Ctrl</kbd> + <kbd>E</kbd>)."],
+ afbeelding:{ opdracht:V=> V.wrap? ["Voeg in hoofdstuk {afbHfd} (<i>{afbHfdTitel}</i>) een <b>passende afbeelding</b> in die bij dat hoofdstuk past.", "Maak de afbeelding ongeveer <b>{bw} cm breed</b>.", "Laat de tekst rond de afbeelding lopen: tekstterugloop <b>{wrap}</b>. Zet de afbeelding <b>{afbKant}</b> naast de tekst."]
+                                  : ["Voeg een <b>passende afbeelding</b> in over {key}.", "Maak de afbeelding ongeveer <b>{bw} cm breed</b>.", "<b>Centreer</b> de afbeelding."],
+   steps:V=> V.wrap? ["Klik in een alinea van hoofdstuk {afbHfd} › Invoegen › <b>Afbeeldingen</b> › Onlineafbeeldingen (of een eigen foto).", "Afbeeldingsopmaak › Grootte › breedte <b>{bw} cm</b> (de hoogte past zich vanzelf aan).", "Klik op de afbeelding › Afbeeldingsopmaak › <b>Tekstterugloop</b> › <b>{wrap}</b>.", "Afbeeldingsopmaak › <b>Positie</b> › kies een positie aan de <b>{afbKant}kant</b> (of sleep de afbeelding naar {afbKant}). Laat ze in hoofdstuk {afbHfd} staan."]
+                    : ["Invoegen › <b>Afbeeldingen</b> › Onlineafbeeldingen (of een eigen foto).", "Afbeeldingsopmaak › Grootte › breedte <b>{bw} cm</b> (de hoogte past zich vanzelf aan).", "Klik op de afbeelding › Start › <b>Centreren</b> (<kbd>Ctrl</kbd> + <kbd>E</kbd>)."],
    vraag:"Hoe geef je een afbeelding een exacte breedte zonder dat ze uitgerekt wordt?" },
- afbeeldingopmaak:{ opdracht:["Snijd de afbeelding bij naar de vorm <b>{vorm}</b>.", "Geef de afbeelding een <b>gekleurde rand</b> en een <b>schaduw</b>."],
-   steps:["Klik op de afbeelding › Afbeeldingsopmaak › pijltje onder <b>Bijsnijden</b> › <b>Bijsnijden naar vorm</b> › {vorm}.", "Afbeeldingsopmaak › <b>Afbeeldingsrand</b> › kies een kleur.", "Afbeeldingsopmaak › <b>Afbeeldingseffecten</b> › <b>Schaduw</b> › kies een buitenschaduw."],
+ afbeeldingopmaak:{ opdracht:V=>["Snijd de afbeelding bij naar de vorm <b>{vorm}</b>.", V.rand==="3pt"? "Geef de afbeelding een <b>rand van 3 pt</b> in een kleur naar keuze." : "Geef de afbeelding een <b>gekleurde rand</b>.", V.eff==="Schaduw"? "Geef de afbeelding een <b>schaduw</b>." : "Geef de afbeelding het effect <b>{eff}</b>."],
+   steps:V=>["Klik op de afbeelding › Afbeeldingsopmaak › pijltje onder <b>Bijsnijden</b> › <b>Bijsnijden naar vorm</b> › {vorm}.", V.rand==="3pt"? "Afbeeldingsopmaak › <b>Afbeeldingsrand</b> › kies een kleur › <b>Dikte</b> › 3 pt." : "Afbeeldingsopmaak › <b>Afbeeldingsrand</b> › kies een kleur.", V.eff==="Schaduw"? "Afbeeldingsopmaak › <b>Afbeeldingseffecten</b> › <b>Schaduw</b> › kies een buitenschaduw." : "Afbeeldingsopmaak › <b>Afbeeldingseffecten</b> › <b>{eff}</b> › kies een variant."],
    vraag:"Welke afbeeldingseffecten ken je, en waar vind je ze in Word?" },
 };
 /* ===================================================================== */
@@ -383,9 +387,10 @@ function exCard(x, T){
   const dlName = `Opgave_${e.id}.${e.ext}`, mods=modsOf(S.mask, e.blok), mine=mineOf(S.mask, e.blok);
   const VV={...((e.v&&e.v[v])||{})}; VV.h1first=(VV.h1||[""])[0];
   const sub=str=>String(str).replace(/\{(\w+)\}/g,(m,k)=> VV[k]!==undefined? esc(VV[k]) : m);
-  const vol = e.blok==="VOL", hulp = e.nr===1 && !vol, name = tname;
-  const taken = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].opdracht.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
-  const uitleg = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${MODS[k].steps.map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).join("");
+  const vol = e.blok==="VOL", hulp = e.nr===1 && !vol, name = k => k==="afbeelding" && VV.wrap? "Afbeelding invoegen: grootte en tekstterugloop" : tname(k);
+  const L = (k, w) => { const x=MODS[k][w]; return typeof x==="function"? x(VV) : x; };
+  const taken = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${L(k,"opdracht").map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
+  const uitleg = mods.map(k=>`<li><b>${esc(name(k))}</b><ul>${L(k,"steps").map(r=>`<li>${sub(r)}</li>`).join("")}</ul></li>`).join("");
   return `<section class="card ex" id="excard">
     <div class="exhead"><span class="badge">${pos}</span><span class="tag">Oefening ${pos} van ${nreal}</span></div>
     <h2 class="extitle">${esc(t.name)} <span class="of">(${ofN(e,T)})</span></h2>
