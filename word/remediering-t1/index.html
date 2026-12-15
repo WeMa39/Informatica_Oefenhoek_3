@@ -211,7 +211,8 @@ const BLOKKEN = [
 const NAAM0 = { lettertype0:"Lettertype en tekengrootte", voettekst0:"Voettekst en paginanummer", opsomming0:"Opsommingstekens" };
 const tname = k => NAAM0[k] || THEMES.find(t=>t.k===k).name;
 /* Wat een onderdeel nodig heeft om te kunnen (komt er dan automatisch bij). */
-const NODIG = { inhoud:["stijlen"], stijlwijzigen:["stijlen"], nummering:["stijlen"], tabelopmaak:["tabel"], afbeeldingopmaak:["afbeelding"] };
+/* inhoud, stijlwijzigen en nummering hebben kopstijlen nodig: wie "stijlen" zelf niet oefent, krijgt een opgave waarin de titels al Kop 1 en Kop 2 hebben (-s) */
+const NODIG = { tabelopmaak:["tabel"], afbeeldingopmaak:["afbeelding"] };
 /* Per onderdeel: de opdracht (wat je moet doen), de uitleg (hoe, enkel bij oefening 1) en een vraag voor stap 4.
    {sleutel} wordt ingevuld met de gegevens van jouw tekst (zie oefeningen.js). Elke regel die nagekeken wordt, staat hier in de opdracht. */
 const MODS = {
@@ -248,8 +249,8 @@ const MODS = {
  stijlwijzigen:{ opdracht:["<b>Wijzig de stijl Kop 1</b>: lettertype <b>{k1f}</b>, <b>{k1pt} pt</b>, een <b>andere kleur</b> dan nu, afstand <b>voor 12 pt</b> en <b>na 6 pt</b>.", "<b>Wijzig de stijl Kop 2</b>: tekengrootte <b>{k2pt} pt</b>.", "Let op: pas de <b>stijl zelf</b> aan, niet de titels één voor één met het lint."],
    steps:["Start › Stijlen › rechtermuisknop op <b>Kop 1</b> › <b>Wijzigen</b>.", "Kies {k1f}, {k1pt} en een kleur. Klik linksonder op <b>Opmaak</b> › <b>Alinea</b> › afstand Voor 12 pt, Na 6 pt › OK › OK.", "Rechtermuisknop op <b>Kop 2</b> › Wijzigen › tekengrootte {k2pt}."],
    vraag:"Wat is het voordeel van een stijl wijzigen in plaats van elke titel apart op te maken?" },
- nummering:{ opdracht:["<b>Verwijder</b> de zelf getypte nummers voor de titels (<i>1.</i>, <i>1.1</i> …).", "Nummer de titels <b>automatisch</b> met een <b>lijst met meerdere niveaus</b>: Kop 1 = 1, 2, 3 … en Kop 2 = 1.1, 1.2 …"],
-   steps:["Verwijder in elke titel het getypte nummer en de spatie erna.", "Klik in een titel met Kop 1 › Start › <b>Lijst met meerdere niveaus</b> › kies de lijst waarin <b>Kop 1</b> en <b>Kop 2</b> staan (1 Kop 1 / 1.1 Kop 2).", "Alle titels met Kop 1 en Kop 2 krijgen nu vanzelf hun nummer."],
+ nummering:{ opdracht:["<b>Verwijder</b> de zelf getypte nummers voor de titels (<i>1.</i>, <i>1.1</i> …).", "Nummer de titels <b>automatisch</b> met een <b>lijst met meerdere niveaus</b>: Kop 1 = 1, 2, 3 … en Kop 2 = 1.1, 1.2 …", "Stel de <b>positie</b> van de nummering in. <b>Kop 1</b>: nummer op <b>0 cm</b>, tekst op <b>1 cm</b>. <b>Kop 2</b>: nummer op <b>0 cm</b>, tekst op <b>1,5 cm</b>."],
+   steps:["Verwijder in elke titel het getypte nummer en de spatie erna.", "Klik in een titel met Kop 1 › Start › <b>Lijst met meerdere niveaus</b> › kies de lijst waarin <b>Kop 1</b> en <b>Kop 2</b> staan (1 Kop 1 / 1.1 Kop 2).", "Alle titels met Kop 1 en Kop 2 krijgen nu vanzelf hun nummer.", "Rechtermuisknop op het nummer van een titel met Kop 1 › <b>Lijstinspringing aanpassen</b> › Positie nummer <b>0 cm</b>, Tekstinspringing <b>1 cm</b> › OK.", "Doe hetzelfde bij een titel met Kop 2: Positie nummer <b>0 cm</b>, Tekstinspringing <b>1,5 cm</b>."],
    vraag:"Waarom nummer je titels automatisch in plaats van de nummers zelf te typen?" },
  inhoud:{ opdracht:["Zet vóór de eerste hoofdtitel (<i>{h1first}</i>) een <b>automatische inhoudsopgave</b>.", "Zorg dat de inhoudsopgave <b>al je hoofd- en ondertitels</b> toont: werk ze bij als je klaar bent met de titels."],
    steps:["Klik vooraan in de eerste hoofdtitel en druk op <kbd>Enter</kbd>: zo krijg je een lege lijn. Klik op die lege lijn.", "Verwijzingen › <b>Inhoudsopgave</b> › <b>Automatische tabel 1</b>.", "Pas je daarna nog titels aan? Klik in de inhoudsopgave › <b>Tabel bijwerken</b> › Hele tabel bijwerken."],
@@ -394,7 +395,7 @@ function exCard(x, T){
     <div class="mode ${hulp? "help" : ""}">${vol? `<b>Volledige oefening: zonder hulp.</b> Je oefent alles samen. Lukt iets niet? Open dan onderaan de opdracht de hulp. Na het opladen krijg je feedback.` : hulp? `<b>Oefening 1: met uitleg.</b> Onder de opdracht staat hoe je elk onderdeel aanpakt. Lees het goed: bij de volgende oefening krijg je die uitleg niet meer.` : `<b>Oefening ${e.nr}: zonder hulp.</b> Dit is een andere tekst met andere getallen. In de vorige oefening kreeg je uitleg. Nu doe je alles zelf. Na het opladen krijg je wel feedback.`}</div>
     <div class="sec"><h3>1 · Jouw persoonlijke opgave</h3>
       <p class="small">Tekst: <b>${esc(VV.title)}</b>. Je klasgenoten hebben misschien een andere tekst of andere getallen. Werk dus altijd in <b>je eigen</b> bestand.</p>
-      <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}${e.blok==="TKS" && modsOf(S.mask,"TKS").includes("hoofdtitel")? "-h" : ""}.${e.ext}" download="${esc(dlName)}">Download mijn opgave</a></div>
+      <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}${e.blok==="TKS" && modsOf(S.mask,"TKS").includes("hoofdtitel")? "-h" : e.blok==="STL" && !modsOf(S.mask,"STL").includes("stijlen")? "-s" : ""}.${e.ext}" download="${esc(dlName)}">Download mijn opgave</a></div>
       <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>Word › Remediëring</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
     <div class="sec"><h3>2 · Opdracht in Word</h3>
       <ol class="olist">${taken.join("")}</ol>

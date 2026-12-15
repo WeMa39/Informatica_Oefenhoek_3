@@ -147,10 +147,20 @@ const C = {
   const abs1=new Set(n1.filter(Boolean).map(n=>n.abs)), abs2=new Set(n2.filter(Boolean).map(n=>n.abs));
   const one = abs1.size===1 && abs2.size===1 && [...abs1][0]===[...abs2][0];
   const kop = all1.length>0 && all1.every(p=>level(D,p)===1) && all2.every(p=>level(D,p)===2);
-  return [item(!typed && all1.length, "De getypte nummers voor de titels zijn weg", all1.length? `nog ${typed} titels met een zelf getypt nummer` : "titels niet gevonden", "Verwijder de getypte nummers (1., 1.1 …): Word nummert zelf.", 0.4),
-          item(ok1 && kop, "Hoofdtitels (Kop 1) zijn automatisch genummerd: 1, 2, 3 …", kop? "nog niet overal" : "geef eerst alle titels de stijl Kop 1 en Kop 2", "Klik in een hoofdtitel › Start › Lijst met meerdere niveaus › kies de lijst met Kop 1, Kop 2 (1 / 1.1).", 0.6),
-          item(ok2 && kop, "Ondertitels (Kop 2) zijn genummerd op niveau 2: 1.1, 1.2 …", "nog niet overal", "Gebruik een lijst met meerdere niveaus die gekoppeld is aan Kop 1 en Kop 2: dan krijgen de ondertitels vanzelf 1.1, 1.2 ….", 0.6),
-          item(ok1 && ok2 && one, "Hoofd- en ondertitels zitten in dezelfde lijst", "het zijn aparte lijsten", "Gebruik één lijst met meerdere niveaus (niet gewone nummering per titel).", 0.4)];
+  /* positie: tekst = linkerinspringing, nummer = links min verkeerd ingesprongen deel; volgorde: rechtstreeks › lijst › stijl */
+  const gH = pp => { const i=kid(pp,"ind"); if(!i) return null; if(atL(i,"hanging")!==null) return +atL(i,"hanging"); if(atL(i,"firstLine")!==null) return -atL(i,"firstLine"); return null; };
+  const pos = p => { const n=numOf(D,p); if(!n) return null; const d=pPr(p);
+    let L=gInd("left")(d), H=gH(d); if(L===null) L=n.lvl.left||null; if(H===null && n.lvl.left) H=n.lvl.hanging;
+    if(L===null) L=pget(D,p,gInd("left")); if(H===null) H=pget(D,p,gH); return {tekst:(L||0)/567, nummer:((L||0)-(H||0))/567}; };
+  const posOk = (ps, t) => ps.length>0 && ps.every(p=>{ const q=pos(p); return q && Math.abs(q.tekst-t)<=0.06 && Math.abs(q.nummer)<=0.06; });
+  const q1=all1.map(pos).find(Boolean), q2=all2.map(pos).find(Boolean);
+  const pfout = q => q? `nu nummer op ${fmt(q.nummer)} cm en tekst op ${fmt(q.tekst)} cm` : "geen nummering";
+  return [item(!typed && all1.length, "De getypte nummers voor de titels zijn weg", all1.length? `nog ${typed} titels met een zelf getypt nummer` : "titels niet gevonden", "Verwijder de getypte nummers (1., 1.1 …): Word nummert zelf.", 0.3),
+          item(ok1 && kop, "Hoofdtitels (Kop 1) zijn automatisch genummerd: 1, 2, 3 …", kop? "nog niet overal" : "geef eerst alle titels de stijl Kop 1 en Kop 2", "Klik in een hoofdtitel › Start › Lijst met meerdere niveaus › kies de lijst met Kop 1, Kop 2 (1 / 1.1).", 0.5),
+          item(ok2 && kop, "Ondertitels (Kop 2) zijn genummerd op niveau 2: 1.1, 1.2 …", "nog niet overal", "Gebruik een lijst met meerdere niveaus die gekoppeld is aan Kop 1 en Kop 2: dan krijgen de ondertitels vanzelf 1.1, 1.2 ….", 0.5),
+          item(ok1 && ok2 && one, "Hoofd- en ondertitels zitten in dezelfde lijst", "het zijn aparte lijsten", "Gebruik één lijst met meerdere niveaus (niet gewone nummering per titel).", 0.3),
+          item(posOk(all1,1), "Kop 1: nummer op 0 cm, tekst op 1 cm", pfout(q1), "Rechtermuisknop op het nummer van een Kop 1 › Lijstinspringing aanpassen › Positie nummer 0 cm, Tekstinspringing 1 cm.", 0.2),
+          item(posOk(all2,1.5), "Kop 2: nummer op 0 cm, tekst op 1,5 cm", pfout(q2), "Rechtermuisknop op het nummer van een Kop 2 › Lijstinspringing aanpassen › Positie nummer 0 cm, Tekstinspringing 1,5 cm.", 0.2)];
  },
  inhoud(D, V){
   const isTocInstr = s => /^\s*TOC\b/i.test(s||"");
@@ -236,7 +246,7 @@ const C = {
   const widths=firsts.map(w).filter(x=>x!==null), wk = widths.length? widths : (grid.length? [grid[0]] : []);
   const wOk = wk.length && wk.every(x=>Math.abs(x-V.kbn)<=0.15);
   const last=S.trs[S.trs.length-1], lc=kids(last,"tc"), gsp=lc.length===1 && (()=>{ const tp=kid(lc[0],"tcPr"), gs=tp&&kid(tp,"gridSpan"); return !!gs && +atL(gs,"val")===3; })();
-  const merged = gsp && normT(ptext(lc[0]))===normT(V.bron);
+  const zp = s => normT(s).replace(/[\s.!:;]+$/,""); const merged = gsp && zp(ptext(lc[0]))===zp(V.bron);   // een punt op het einde mag
   return [item(fill && white, "Eerste rij: witte tekst op een gekleurde achtergrond", !fill? "geen opvulkleur in alle cellen" : "de tekst is niet wit", "Selecteer de eerste rij › Tabelontwerp › Arcering + Start › tekstkleur wit.", 0.5),
           item(cent, "De tekst in de eerste rij is gecentreerd", "nog niet", "Selecteer de eerste rij › Start › Centreren (of Indeling › Uitlijning).", 0.4),
           item(wOk, `Kolom 1 is ${V.kb} cm breed`, wk.length? `nu ${fmt(wk[0])} cm` : "geen vaste breedte", `Klik in kolom 1 › Indeling (tabel) › Breedte: ${V.kb} cm.`, 0.5),
