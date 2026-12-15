@@ -469,6 +469,8 @@ function slideInfo(F, path, i, all_){
     showMasterSp: at(root,"showMasterSp")!=="0", tr, trKind, trDur: tr? +(atL(tr,"dur")||0) || ({fast:500,med:750,slow:1000})[at(tr,"spd")||"fast"] : 0, advTm: tr? +(at(tr,"advTm")||0) : 0,
     anims, title: title? title.text : "" };
 }
+// elke rechthoekvorm telt: gewone, afgeronde en afgeschuinde hoeken
+const isRect = g => /^(rect|roundRect|round[12](Same|Diag)?Rect|snip[12](Same|Diag)?Rect|snipRoundRect)$/.test(g||"");
 const LAYOUT = {blank:"Leeg", titleOnly:"Alleen titel", obj:"Titel en object", twoObj:"Twee inhoudsblokken", title:"Titeldia"};
 const effBg = (P, s) => s.bg || s.layoutBg || P.masterBg;
 let VOORNAAM = "";
@@ -498,7 +500,7 @@ const P_ = {
    res.push(item(!pics.length, "De poster staat niet als gewone foto op de dia's", `op dia ${pics.join(", ")} staat een grote foto`, "Verwijder de foto: een achtergrond voeg je in via Achtergrond opmaken.", 1));
    return res; },
  ONT2(P,p){ const s=P.slides[0], res=[];
-   const rs=s.shapes.filter(x=>!x.ph && !x.txBox && x.geom==="rect"), r=rs.find(x=>x.cx>=P.w*0.95 && x.y>=P.h*0.35);
+   const rs=s.shapes.filter(x=>!x.ph && !x.txBox && isRect(x.geom)), r=rs.find(x=>x.cx>=P.w*0.95 && x.y>=P.h*0.35);
    res.push(item(!!r, "Onderaan een rechthoek over de volle breedte", rs.length? "de rechthoek is niet zo breed als de dia of staat niet onderaan" : "geen rechthoek gevonden", "Invoegen › Vormen › Rechthoek › Vormopmaak › Breedte 33,87 cm, en zet ze onderaan."));
    const tb=s.shapes.find(x=>x.txBox && /hunger\s*games/i.test(x.text));
    res.push(item(!!r && /hunger\s*games/i.test(r.text), "THE HUNGER GAMES staat in de rechthoek zelf", tb? "de tekst staat in een apart tekstvak" : "", "Klik op de rechthoek en typ: een vorm heeft zelf plaats voor tekst. Verwijder het aparte tekstvak."));
@@ -573,7 +575,7 @@ const P_ = {
    const want=V.cm*360000, bad=c.filter(x=>Math.abs(x.cx-want)>want*0.03||Math.abs(x.cy-want)>want*0.03);
    res.push(item(c.length && !bad.length, `De cirkels zijn ${V.cm} cm`, bad.length? `nu ${cm(bad[0].cx)} × ${cm(bad[0].cy)} cm` : "", `Vormopmaak › Hoogte en Breedte ${V.cm} cm.`));
    res.push(item(c.length===3 && c.every(x=>x.blipFill), "Elke cirkel is opgevuld met een foto", "", "Vorm opmaken › Opvulling › Opvulling met figuur › Invoegen."));
-   const nm=["katniss","peeta","gale"].filter(n=>s.shapes.some(x=>!x.ph && !x.txBox && x.geom==="rect" && norm(x.text).includes(n)));
+   const nm=["katniss","peeta","gale"].filter(n=>s.shapes.some(x=>!x.ph && !x.txBox && isRect(x.geom) && norm(x.text).includes(n)));
    res.push(item(nm.length===3, "Onder elke cirkel een rechthoek met de naam", `${nm.length} van de 3 gevonden`, "Invoegen › Vormen › Rechthoek en typ de naam erin."));
    const ys=c.map(x=>x.y); res.push(item(c.length>=2 && Math.max(...ys)-Math.min(...ys)<=36000, "De cirkels staan op dezelfde hoogte", "", "Selecteer de cirkels › Uitlijnen › Boven uitlijnen.", 1));
    return res; },
