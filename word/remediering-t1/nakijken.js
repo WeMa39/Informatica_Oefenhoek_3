@@ -135,7 +135,7 @@ const C = {
   return [item(norm(f1)===norm(V.k1f), `Stijl Kop 1: lettertype ${V.k1f}`, `in de stijl staat ${f1||"het standaardlettertype"}`, "Rechtermuisknop op Kop 1 (Start › Stijlen) › Wijzigen › kies het lettertype. Opmaak via het lint telt niet: wijzig de stijl zelf.", 0.5),
           item(z1!==null && Math.abs(z1-V.k1pt)<0.1, `Stijl Kop 1: ${V.k1pt} pt`, `in de stijl staat ${z1? fmt(z1)+" pt" : "niets"}`, "Kop 1 › Wijzigen › tekengrootte.", 0.4),
           item(!!c1 && !ORIG.includes(c1) && c1!=="AUTO", "Stijl Kop 1: een andere kleur dan de standaardkleur", "nog de standaardkleur", "Kop 1 › Wijzigen › kies een andere tekstkleur.", 0.3),
-          item(b1===480 && a1===240, "Stijl Kop 1: afstand voor 24 pt en na 12 pt", `nu voor ${fmt((b1||0)/20)} pt en na ${fmt((a1||0)/20)} pt`, "Kop 1 › Wijzigen › Opmaak › Alinea › Afstand voor 24 pt, na 12 pt.", 0.5),
+          item(b1===240 && a1===120, "Stijl Kop 1: afstand voor 12 pt en na 6 pt", `nu voor ${fmt((b1||0)/20)} pt en na ${fmt((a1||0)/20)} pt`, "Kop 1 › Wijzigen › Opmaak › Alinea › Afstand voor 12 pt, na 6 pt.", 0.5),
           item(z2!==null && Math.abs(z2-V.k2pt)<0.1, `Stijl Kop 2: ${V.k2pt} pt`, `in de stijl staat ${z2? fmt(z2)+" pt" : "niets"}`, "Rechtermuisknop op Kop 2 › Wijzigen › tekengrootte.", 0.3)];
  },
  nummering(D, V){
@@ -160,8 +160,8 @@ const C = {
   const res=[item(!!has, "Er staat een automatische inhoudsopgave", "niet gevonden", "Verwijzingen › Inhoudsopgave › Automatische tabel 1. Typ de inhoudsopgave niet zelf.", 1)];
   if(!has) return res.concat([item(false,"De inhoudsopgave toont je titels","","",0.5), item(false,"De inhoudsopgave staat vóór de eerste hoofdtitel","","",0.5)]);
   const tocTxt = normT(sdts.map(ptext).join(" ") + " " + bodyPars(D).filter(p=>isTocStyle(D,p)).map(ptext).join(" ") + " " + (instr[0]? ptext(anc(instr[0],"p")||instr[0]) : ""));
-  const shown = V.h1.filter(t=>tocTxt.includes(hkey(t))).length;
-  res.push(item(shown===V.h1.length, "De inhoudsopgave toont je titels", shown? `er ontbreken nog ${V.h1.length-shown} hoofdtitels` : "ze is (nog) leeg", "Geef eerst de titels Kop 1 en Kop 2. Klik dan in de inhoudsopgave › Tabel bijwerken › Hele tabel bijwerken.", 0.5));
+  const shown = V.h1.filter(t=>tocTxt.includes(hkey(t))).length, shown2 = V.h2.filter(t=>tocTxt.includes(hkey(t))).length;
+  res.push(item(shown===V.h1.length && shown2===V.h2.length, "De inhoudsopgave toont al je hoofd- en ondertitels", !shown? "ze is (nog) leeg" : shown<V.h1.length? `er ontbreken nog ${V.h1.length-shown} hoofdtitels` : `er ontbreken nog ${V.h2.length-shown2} ondertitels`, "Geef eerst de titels Kop 1 en Kop 2. Klik dan in de inhoudsopgave › Tabel bijwerken › Hele tabel bijwerken.", 0.5));
   const top = el => { let x=el; while(x && x.parentElement!==D.body) x=x.parentElement; return x; };
   const ch=[...D.body.children], tocEl=top(sdts[0]||instr[0]||simple[0]);
   const h1 = ch.find(c=>c.localName==="p" && hkey(ptext(c))===hkey(V.h1[0]) && !isTocStyle(D,c));
@@ -246,16 +246,34 @@ const C = {
   const fk=Object.keys(D.F).filter(k=>/^word\/footer\d*\.xml$/.test(k)), hk=Object.keys(D.F).filter(k=>/^word\/header\d*\.xml$/.test(k));
   const fs=fk.map(k=>xml(D.F[k])), hs=hk.map(k=>xml(D.F[k]));
   const fTxt=normT(fs.map(f=>ptext(f)).join(" ")), hTxt=normT(hs.map(f=>ptext(f)).join(" "));
-  const page=fs.some(f=>all(f,"instrText").some(i=>/\bPAGE\b/.test(i.textContent)) || all(f,"fldSimple").some(s=>/\bPAGE\b/.test(atL(s,"instr")||"")));
-  const fP=fs.flatMap(f=>all(f,"p")).filter(p=>ptext(p).trim()), hP=hs.flatMap(f=>all(f,"p")).filter(p=>ptext(p).trim());
-  const z9 = fP.length && charShare(D,fP,(p,r)=>{ const z=rget(D,p,r,gSize); return z!==null && Math.abs(z-9)<0.1; }).share>=0.95;
-  const bTop = fs.flatMap(f=>all(f,"p")).some(p=>pget(D,p,gBdr("top"))===true), bBot = hs.flatMap(f=>all(f,"p")).some(p=>pget(D,p,gBdr("bottom"))===true);
-  return [item(fTxt.includes(normT(V.voet)), `In de voettekst staat '${V.voet}'`, "niet gevonden", `Dubbelklik onderaan een pagina en typ ${V.voet}.`, 0.4),
-          item(page, "In de voettekst staat een automatisch paginanummer", "niet gevonden (typ het nummer niet zelf)", "Klik in de voettekst achter je tekst › Koptekst en voettekst › Paginanummer › Huidige positie › Normaal nummer.", 0.4),
-          item(z9, "De voettekst is 9 pt", "nog niet", "Selecteer alles in de voettekst (ook het nummer) › tekengrootte 9.", 0.3),
-          item(bTop, "Boven de voettekst staat een dunne lijn (bovenrand)", "nog niet", "Klik in de voettekst › Start › Randen › Rand boven.", 0.3),
-          item(hTxt.includes(normT(V.topic)), `In de koptekst staat '${V.topic}'`, hP.length? "andere tekst" : "de koptekst is leeg", `Dubbelklik bovenaan een pagina en typ ${V.topic}.`, 0.3),
-          item(bBot, "Onder de koptekst staat een dunne lijn (onderrand)", "nog niet", "Klik in de koptekst › Start › Randen › Rand onder.", 0.3)];
+  const isPage = el => all(el,"instrText").some(i=>/\bPAGE\b/.test(i.textContent)) || all(el,"fldSimple").some(s=>/\bPAGE\b/.test(atL(s,"instr")||""));
+  const page=fs.some(isPage);
+  const fPall=fs.flatMap(f=>all(f,"p")), hPall=hs.flatMap(f=>all(f,"p"));
+  const fP=fPall.filter(p=>ptext(p).trim()), hP=hPall.filter(p=>ptext(p).trim());
+  const z9 = P => P.length>0 && charShare(D,P,(p,r)=>{ const z=rget(D,p,r,gSize); return z!==null && Math.abs(z-9)<0.1; }).share>=0.95;
+  /* tekst vóór de eerste tab van een alinea, en of er na een tab nog iets staat */
+  const voorTab = p => { let s=""; for(const r of all(p,"r")){ for(const c of [...r.children]){ if(c.localName==="tab") return {s, tab:true}; if(c.localName==="t") s+=c.textContent; } } return {s, tab:false}; };
+  const jcOf = p => pget(D,p,gJc) || "left";
+  /* links: de alinea met de tekst is links uitgelijnd en de tekst staat vóór elke tab */
+  const vP = fP.find(p=>normT(ptext(p)).includes(normT(V.voet)));
+  const links = !!vP && /^(left|start|both)$/.test(jcOf(vP)) && normT(voorTab(vP).s).includes(normT(V.voet));
+  /* rechts: het paginanummer staat na een tab in dezelfde alinea, of in een eigen rechts uitgelijnde alinea */
+  const pP = fPall.find(isPage);
+  const pageNaTab = p => { let seen=false; for(const el of p.getElementsByTagNameNS("*","*")){ if(el.localName==="tab" && anc(el,"r")) seen=true;
+      if(seen && ((el.localName==="instrText" && /\bPAGE\b/.test(el.textContent)) || (el.localName==="fldSimple" && /\bPAGE\b/.test(atL(el,"instr")||"")))) return true; } return false; };
+  const rechts = !!pP && (pageNaTab(pP) || (pP!==vP && jcOf(pP)==="right"));
+  const hTp = hP.find(p=>normT(ptext(p)).includes(normT(V.topic)));
+  const midden = !!hTp && (jcOf(hTp)==="center" || (voorTab(hTp).tab && !normT(voorTab(hTp).s) && all(hTp,"tab").filter(t=>anc(t,"r")).length===1));
+  const bTop = fPall.some(p=>pget(D,p,gBdr("top"))===true), bBot = hPall.some(p=>pget(D,p,gBdr("bottom"))===true);
+  return [item(fTxt.includes(normT(V.voet)), `In de voettekst staat '${V.voet}'`, "niet gevonden", `Dubbelklik onderaan een pagina en typ ${V.voet}.`, 0.25),
+          item(page, "In de voettekst staat een automatisch paginanummer", "niet gevonden (typ het nummer niet zelf)", "Klik in de voettekst achter je tekst › Koptekst en voettekst › Paginanummer › Huidige positie › Normaal nummer.", 0.25),
+          item(links && rechts, `Voettekst: '${V.voet}' links en het paginanummer rechts`, !links? `'${V.voet}' staat niet links` : "het paginanummer staat niet rechts", `Typ ${V.voet}, druk 2 keer op Tab en voeg dan het paginanummer in.`, 0.25),
+          item(z9(fP), "De voettekst is 9 pt", "nog niet", "Selecteer alles in de voettekst (ook het nummer) › tekengrootte 9.", 0.25),
+          item(bTop, "Boven de voettekst staat een dunne lijn (bovenrand)", "nog niet", "Klik in de voettekst › Start › Randen › Rand boven.", 0.2),
+          item(hTxt.includes(normT(V.topic)), `In de koptekst staat '${V.topic}'`, hP.length? "andere tekst" : "de koptekst is leeg", `Dubbelklik bovenaan een pagina en typ ${V.topic}.`, 0.2),
+          item(midden, "De koptekst staat in het midden", "nog niet", "Klik in de koptekst › Start › Centreren (Ctrl+E).", 0.2),
+          item(z9(hP), "De koptekst is 9 pt", "nog niet", "Selecteer de koptekst › tekengrootte 9.", 0.2),
+          item(bBot, "Onder de koptekst staat een dunne lijn (onderrand)", "nog niet", "Klik in de koptekst › Start › Randen › Rand onder.", 0.2)];
  },
  opsomming(D, V){
   const pars=bodyPars(D), bad=[], nr=[], indBad=[];
@@ -289,7 +307,7 @@ const C = {
 /* basisversies voor de volledige oefening (zoals in W's eerste remediëring): enkel de eerste controles, samen weer 2 */
 const scale = list => { const t=list.reduce((a,x)=>a+x.w,0)||1; return list.map(x=>({...x, w:x.w*2/t})); };
 C.lettertype0 = (D, V) => scale(C.lettertype(D, V).slice(0,2));
-C.voettekst0 = (D, V) => scale(C.voettekst(D, V).slice(0,2));
+C.voettekst0 = (D, V) => scale(C.voettekst(D, V).slice(0,4));
 C.opsomming0 = (D, V) => scale(C.opsomming(D, V).slice(0,1));
 function bestTable(D, V){ const want=V.cells.flat().map(normT);
   return all(D.body,"tbl").filter(t=>!inTable(t)).map(t=>{ const trs=kids(t,"tr"), cells=trs.flatMap(tr=>kids(tr,"tc").map(tc=>normT(ptext(tc)))); return { t, trs, ncol: Math.max(0,...trs.slice(0,4).map(tr=>kids(tr,"tc").length)), cells, hit: want.filter(w=>cells.includes(w)).length }; }).sort((a,b)=>b.hit-a.hit)[0] || null; }
