@@ -33,7 +33,7 @@ function relPath(base, target){ if(target.startsWith("/")) return target.slice(1
 function rels(F, path){ const p=path.split("/"), f=p.pop(), r=xml(F[[...p,"_rels",f+".rels"].join("/")]), o={};
   all(r,"Relationship").forEach(x=>o[at(x,"Id")]= at(x,"TargetMode")==="External"? {ext:at(x,"Target")} : relPath(path, at(x,"Target"))); return o; }
 const item = (ok, t, fout, tip, w=2) => ({ok, t: ok? t : t + (fout? " – " + fout : ""), tip: ok? "" : (tip||""), w});
- 
+
 /* ---------- documenteigenschappen (voor de AI- en kopiecontrole) ---------- */
 function props(F){
   const core=xml(F["docProps/core.xml"]), app=xml(F["docProps/app.xml"]), cus=xml(F["docProps/custom.xml"]);
@@ -41,7 +41,7 @@ function props(F){
   const mark = all(cus,"property").filter(p=>at(p,"name")==="oefenhoek").map(p=>p.textContent.trim())[0] || "";
   return { lastBy:t(core,"lastModifiedBy"), creator:t(core,"creator"), modified:t(core,"modified"), app:t(app,"Application"), totalTime: t(app,"TotalTime")===""? null : +t(app,"TotalTime"), mark };
 }
- 
+
 /* =====================================================================  EXCEL  */
 const colNum = s => [...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
 const colName = n => { let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
@@ -119,7 +119,7 @@ function fitCheck(D, col, r1, r2){ const w=colW(D,col); let worst=null, need=0;
     const num=typeof c.v==="number", len=dispLen(D,ref), req = num? len*0.95+0.3 : len*(sty(D,ref).font.b? 0.98 : 0.86);
     if(req>w && req-w > (need)){ need=req-w; worst={ref, text: num? null : String(c.v), num}; } }
   return worst; }
- 
+
 /* basis die in elke Excel-oefening terugkomt */
 function basisX(M, B, alt){
   const res=[]; const D = W(M,B.sheet) || (alt? W(M,alt) : null); if(!D) return missing(alt||B.sheet).map(x=>({...x,w:1}));
@@ -185,7 +185,7 @@ function footerParts(f){ const sec={L:"",C:"",R:""}; let cur="C"; f=f||"";
 const plainHF = s => s.replace(/&"[^"]*"/g,"").replace(/&\d+/g,"").replace(/&[A-Z]/g,"").trim();
 function fontOk9(sec){ return Object.values(sec).filter(x=>x.trim()).every(x=>{ const m=x.match(/&(\d+)/); return m && +m[1]===9; }); }
 function numbersIn(M){ const s=new Set(); for(const sh of M.sheets){ if(sh.kind!=="ws") continue; const D=sheetData(M,sh); for(const c of Object.values(D.cells)) if(typeof c.v==="number" && !c.f) s.add(Math.round(c.v*1000)/1000); else if(typeof c.v==="string") s.add(c.v); } return s; }
- 
+
 /* ---------- controles per Excel-oefening ---------- */
 const fnTip = fn => ({SUM:"=SOM(eerste:laatste)", MAX:"=MAX(bereik)", MIN:"=MIN(bereik)", AVERAGE:"=GEMIDDELDE(bereik)", COUNT:"=AANTAL(bereik)", COUNTA:"=AANTALARG(bereik)"})[fn];
 function funcCheck(D, ref, fn, rng, label){
@@ -402,7 +402,7 @@ function footCheck(M,p){ const res=[];
     if(p.landscape) res.push(item(D.orient==="landscape", `${pre}afdrukstand liggend`, "", "Pagina-indeling › Afdrukstand › Liggend."));
   }
   return res; }
- 
+
 /* =====================================================================  POWERPOINT  */
 function pmodel(F){
   const pp="ppt/presentation.xml", pd=xml(F[pp]), pr=rels(F,pp);
@@ -451,6 +451,19 @@ function slideInfo(F, path, i, all_){
   const linkTarget = h => { if(!h) return null; const id=rid(h), act=at(h,"action")||""; const t=id? r[id] : null;
     if(t && t.ext) return {url:t.ext}; if(typeof t==="string" && /slides\/slide\d+\.xml$/.test(t)) return {slide: all_.indexOf(t)+1, action:act};
     const m=act.match(/jump=(\w+)/); return {jump: m? m[1] : act}; };
+  // uitlijning die niet in de dia zelf staat, erft van de indeling (layout) en de diamaster
+  const mPath = layoutPath? Object.values(rels(F,layoutPath)).find(x=>typeof x==="string" && /slideMasters\//.test(x)) : null;
+  const md = mPath? xml(F[mPath]).documentElement : null;
+  const phOf = (doc, s) => { if(!doc || !s.ph) return null; const want = (s.ph==="ctrTitle"? ["ctrTitle","title"] : [s.ph]);
+    const sps = all(doc,"sp").filter(e=>all(e,"ph").length);
+    return (s.phIdx!=null && sps.find(e=>at(all(e,"ph")[0],"idx")===s.phIdx)) || sps.find(e=>want.includes(at(all(e,"ph")[0],"type")||"body")) || null; };
+  const lvlAlgn = (lst, lvl) => at(kid(lst,`lvl${lvl+1}pPr`),"algn");
+  const inhAlgn = (s, lvl) => { let a = lvlAlgn(kid(kid(s.el,"txBody"),"lstStyle"), lvl); if(a) return a;
+    for(const d of [ld, md]){ const e=phOf(d, s); if(e){ a=lvlAlgn(kid(kid(e,"txBody"),"lstStyle"), lvl); if(a) return a; } }
+    const ts = md? kid(md,"txStyles") : null; if(!ts) return "";
+    const st = !s.ph? kid(ts,"otherStyle") : (s.ph==="title"||s.ph==="ctrTitle")? kid(ts,"titleStyle") : kid(ts,"bodyStyle");
+    return lvlAlgn(st, lvl) || ""; };
+  shapes.forEach(s=>s.paras.forEach(q=>{ if(!q.algn) q.algn = inhAlgn(s, q.lvl) || "l"; }));
   shapes.forEach(s=>{ s.link=linkTarget(s.hlink); s.paras.forEach(p=>p.runs.forEach(rn=>{ rn.link=linkTarget(kid(rn.rPr,"hlinkClick")); })); });
   return { i:i+1, path, doc:d, root, rels:r, shapes, layout: ld? (at(ld,"type")||"cust") : "", layoutBg: ld? kid(kid(ld,"cSld"),"bg") : null, bg: kid(csld,"bg"),
     showMasterSp: at(root,"showMasterSp")!=="0", tr, trKind, trDur: tr? +(atL(tr,"dur")||0) || ({fast:500,med:750,slow:1000})[at(tr,"spd")||"fast"] : 0, advTm: tr? +(at(tr,"advTm")||0) : 0,
@@ -644,7 +657,7 @@ function animCheck(P,p){ const s=P.slides[p.slide-1], res=[]; if(!s) return [ite
     res.push(item(ok, `Animatie ${i+1}: ${lab} – ${name[kind]}`, !a? "ontbreekt" : a.spid!==tgt? "staat op een ander object of in een andere volgorde" : `gevonden: ${found}`, kind==="circleout"? "Animaties › Vorm › Effectopties › Cirkel en Uit." : kind==="teeter"? "Klik op de foto › Animatie toevoegen › Nadruk › Wankelen." : `Animaties › ${name[kind]} (klik op Meer ▾ of Meer ingangseffecten).`, 1.5)); });
   const notAfter=A.map((a,i)=>a.nodes.every(n=>n==="afterEffect")? 0 : i+1).filter(Boolean);
   res.push(item(A.length && !notAfter.length, "Alles start Na vorige", `nog niet bij animatie ${notAfter.join(", ")}`, "Klik op de animatie › Begin: Na vorige.")); return res; }
- 
+
 /* ---------- algemeen ---------- */
 async function check(file, ex, expectName, variantOf){
   const res=[], nm=file.name, ext=ex.ext;
@@ -670,10 +683,9 @@ async function check(file, ex, expectName, variantOf){
       if(v<0){ const txtAll=P.slides.map(s=>s.shapes.map(x=>x.text).join(" ")).join(" ").toLowerCase(); v=ex.v.findIndex(x=>txtAll.includes(x.items[0].toLowerCase())); meta.noMark=true; }
       meta.variant=v; const V=ex.v[Math.max(0,v)]||ex.v[0];
       VOORNAAM = (String(expectName).split("_RemT1_")[1]||"").split("_")[1]||"";
-      return {res: res.concat(P_[ex.id](P, ex.p, V), ex.id==="ONT1"? [] : basisP(P)), meta};
+      return {res: res.concat(P_[ex.id](P, ex.p, V), (ex.id==="ONT1"||ex.nobasis)? [] : basisP(P)), meta};
     }
   }catch(e){ console.error(e); return {res:res.concat([item(false,"Er liep iets mis bij het nakijken","","Kijk na of je het juiste bestand uploadt. Lukt het niet, vraag hulp aan je leerkracht.")]), meta}; }
 }
 return { check, norm };
 })();
- 
