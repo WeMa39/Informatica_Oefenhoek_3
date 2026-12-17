@@ -141,6 +141,7 @@ ol.steps li::marker{color:var(--acc);font-weight:700}
 .olist{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;gap:6px}
 .olist>li{counter-increment:o;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 8px 40px;position:relative;font-size:.93rem}
 .olist>li::before{content:counter(o) ".";position:absolute;left:12px;top:8px;font:600 .95rem var(--display);color:var(--acc)}
+.nieuw{margin-top:6px;background:#FFF4D6;border:1.5px solid #F0C75E;border-radius:10px;padding:8px 12px;font-size:.9rem}
 .dp{margin:0 0 2px;color:#8a5a00;font-size:.88rem}
 .dp::before{content:"🧩 "}
 .mtx{font-weight:500}
@@ -327,11 +328,13 @@ function exCard(e){
   const juist = q => typeof q.j==="string" && q.j.startsWith("$v:")? VV[q.j.slice(3)] : q.j;
   const qz = s.qz||{};
   const taken = e.opdracht.map((o,i)=>{
-    const q=o.quiz, done=qz[i];
-    const quiz = q && e.soort!=="test"? `<div class="quiz${done? " ok" : ""}"><p>🤔 ${sub(q.v)}</p><div class="qo">${opts(q).map((x,k)=>`<button class="qb${done && k===juist(q)? " right" : ""}" data-q="${i}" data-a="${k}" ${done? "disabled" : ""}>${esc(x)}</button>`).join("")}</div><p class="qok" ${done? "" : "hidden"}>✅ ${sub(q.ok)}</p><p class="qno" hidden>Nog niet. Kijk nog eens goed in Excel.</p></div>` : "";
+    const ql = o.quiz? (Array.isArray(o.quiz)? o.quiz : [o.quiz]) : [];
+    const quiz = e.soort==="test"? "" : ql.map((q,n)=>{ const key=n? `${i}.${n}` : `${i}`, done=qz[key];
+      return `<div class="quiz${done? " ok" : ""}"><p>🤔 ${sub(q.v)}</p><div class="qo">${opts(q).map((x,k)=>`<button class="qb${done && k===juist(q)? " right" : ""}" data-q="${key}" data-a="${k}" ${done? "disabled" : ""}>${esc(x)}</button>`).join("")}</div><p class="qok" ${done? "" : "hidden"}>✅ ${sub(q.ok)}</p><p class="qno" hidden>Nog niet. Kijk nog eens goed in Excel.</p></div>`; }).join("");
+    const nieuw = o.nieuw && e.soort!=="test"? `<div class="nieuw">✨ <b>Nieuw!</b> ${sub(o.nieuw)}</div>` : "";
     const qas = (o.les||[]).flatMap(id=>(LES[id]&&LES[id].qa)||[]);
     const help = e.soort==="test"? "" : `${o.tip? `<details class="hint"><summary>💡 Hint</summary><p>${sub(o.tip)}</p></details>` : ""}${e.soort==="uitleg" && o.hoe? `<details class="hint how"><summary>👀 Toon hoe</summary><p>${sub(o.hoe)}</p></details>` : ""}${qas.length? `<details class="hint spk"><summary>📖 Spiekbriefje</summary><div class="qa">${qas.map(([q,a])=>`<details class="qc"><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div></details>` : ""}`;
-    return `<li>${o.p? `<p class="dp">${sub(o.p)}</p>` : ""}<div class="mtx">${sub(o.t)}</div>${help? `<div class="hints">${help}</div>` : ""}${quiz}</li>`; }).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
+    return `<li>${o.p? `<p class="dp">${sub(o.p)}</p>` : ""}<div class="mtx">${sub(o.t)}</div>${nieuw}${help? `<div class="hints">${help}</div>` : ""}${quiz}</li>`; }).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
   const nst = e.soort==="test"? 4 : 5;
   return `<section class="card ex" id="excard">
     <div class="exhead"><span class="badge ${k}">${label(e)}</span><span class="muted small">Hoofdstuk ${e.h}: ${esc(H.find(h=>h.nr===e.h).titel)}</span></div>
@@ -424,9 +427,9 @@ function bindMain(sel){
     drop.addEventListener("dragover", ev=>{ ev.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", ()=>drop.classList.remove("over"));
     drop.addEventListener("drop", ev=>{ ev.preventDefault(); drop.classList.remove("over"); const f=ev.dataTransfer.files[0]; if(f) upload(e, f); }); }
-  app.querySelectorAll(".qb").forEach(b=>b.addEventListener("click", ()=>{ const i=+b.dataset.q, a=+b.dataset.a, o=e.opdracht[i].quiz, VV=(e.v&&e.v[variantOf(S.name,e.id)])||{};
+  app.querySelectorAll(".qb").forEach(b=>b.addEventListener("click", ()=>{ const key=b.dataset.q, [i,n]=key.split(".").map(Number), a=+b.dataset.a, oq=e.opdracht[i].quiz, o=Array.isArray(oq)? oq[n||0] : oq, VV=(e.v&&e.v[variantOf(S.name,e.id)])||{};
     const j = typeof o.j==="string"? VV[o.j.slice(3)] : o.j, box=b.closest(".quiz");
-    if(a===j){ s.qz=s.qz||{}; s.qz[i]=true; save(); b.classList.add("right"); box.classList.add("ok"); box.querySelectorAll(".qb").forEach(x=>x.disabled=true); box.querySelector(".qok").hidden=false; box.querySelector(".qno").hidden=true; }
+    if(a===j){ s.qz=s.qz||{}; s.qz[key]=true; save(); b.classList.add("right"); box.classList.add("ok"); box.querySelectorAll(".qb").forEach(x=>x.disabled=true); box.querySelector(".qok").hidden=false; box.querySelector(".qno").hidden=true; }
     else { b.classList.add("wrong"); b.disabled=true; box.querySelector(".qno").hidden=false; } }));
   const ta=$("#uitleg");
   if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden${n<12? " · nog minstens "+(12-n) : " ✓"}`; };
