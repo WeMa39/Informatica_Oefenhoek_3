@@ -141,6 +141,33 @@ ol.steps li::marker{color:var(--acc);font-weight:700}
 .olist{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;gap:6px}
 .olist>li{counter-increment:o;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 8px 40px;position:relative;font-size:.93rem}
 .olist>li::before{content:counter(o) ".";position:absolute;left:12px;top:8px;font:600 .95rem var(--display);color:var(--acc)}
+.dp{margin:0 0 2px;color:#8a5a00;font-size:.88rem}
+.dp::before{content:"🧩 "}
+.mtx{font-weight:500}
+details.hint.spk[open]>summary{background:color-mix(in srgb,var(--acc) 15%,#fff)}
+details.hint .qa{margin-top:6px}
+.probleem{font-size:1.02rem;background:var(--o-soft);border-radius:12px;padding:10px 14px;border-left:4px solid #E0A526}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+details.hint{font-size:.87rem;margin:0!important;padding:0!important;border:0!important}
+details.hint>summary{cursor:pointer;display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:600;list-style:none}
+details.hint>summary::-webkit-details-marker{display:none}
+details.hint[open]{flex-basis:100%}
+details.hint[open]>summary{background:var(--o-soft)}
+details.hint.how[open]>summary{background:var(--u-soft)}
+details.hint p{margin:6px 0 0;background:var(--bg);border-radius:8px;padding:6px 10px}
+.quiz{margin-top:8px;border:1.5px dashed color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:10px;padding:8px 10px;font-size:.9rem}
+.quiz p{margin:0}.quiz.ok{border-style:solid;border-color:var(--ok)}
+.qo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.qb{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.qb.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,#fff);font-weight:600}.qb.wrong{border-color:#d33;opacity:.6;text-decoration:line-through}
+.qok{color:var(--ok)}.qno{color:#b33}
+.spiek{margin-bottom:10px}
+.qa{display:grid;gap:6px;margin-top:10px}
+details.qc{border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.92rem;background:var(--bg)}
+details.qc>summary{cursor:pointer;font-weight:600}
+details.qc>summary::after{content:" (klik)";font-weight:400;color:var(--muted,#888);font-size:.8rem}
+details.qc[open]>summary::after{content:""}
+details.qc p{margin:6px 0 0}
 .hoe{margin-top:6px;background:var(--u-soft);border-radius:8px;padding:6px 10px;font-size:.87rem}
 .hoe b:first-child{color:var(--u)}
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.8rem;background:var(--bg)}
@@ -221,7 +248,7 @@ const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(
 function hash(s){ let h=5381; for(const c of s) h=((h*33) ^ c.charCodeAt(0)) >>> 0; return h; }
 const b36 = (n, w) => n.toString(36).toUpperCase().padStart(w,"0");
 const norm = NK.norm;
-const KIND = {uitleg:["u","Uitleg"], oefen:["o","Oefenen"], test:["t","Test"]};
+const KIND = {uitleg:["u","Ontdek"], oefen:["o","Oefenen"], test:["t","Test"]};
 const kk = e => KIND[e.soort][0];
 
 /* ---------- codes ---------- */
@@ -273,7 +300,7 @@ function chapHTML(h, n, cur, sel){
   const open = (cur && cur.h===h.nr) || (sel && typeof sel!=="string" && sel.h===h.nr) || sel==="L:"+h.nr;
   return `<details class="chap${d===ex.length?" ok":""}" ${open? "open" : ""}><summary><span class="hn">${h.nr}</span><span class="hs"><h3>${esc(h.titel)}</h3><small>${esc(h.kort)}</small></span><span class="cnt">${d}/${ex.length}</span><span class="chev">▶</span></summary>
     <div class="cb"><div class="tgrid">${ex.map(e=>tcard(e, cur, sel)).join("")}</div>
-    <button class="btn ghost small lsbtn" data-sel="L:${h.nr}">📖 Alle leerstof van hoofdstuk ${h.nr}</button></div></details>`;
+    <button class="btn ghost small lsbtn" data-sel="L:${h.nr}">📖 Spiekbriefje van hoofdstuk ${h.nr}</button></div></details>`;
 }
 function tcard(e, cur, sel){
   const s=S.ex[e.id]||{}, k=kk(e), on=sel&&sel.id===e.id? " sel" : "";
@@ -282,33 +309,40 @@ function tcard(e, cur, sel){
   if(cur && cur.id===e.id) return `<div class="tc now${on}">${head}<span class="stt">▶ ${s.tries? "nu bezig" : "nu aan de beurt"}</span><button class="btn small" data-sel="${e.id}">Ga verder</button></div>`;
   return `<div class="tc lock">${head}<span class="stt">🔒 eerst de vorige indienen</span></div>`;
 }
+function qaHTML(id){ const L=LES[id]; if(!L) return ""; if(!L.qa || !L.qa.length) return lesHTML(id);
+  return `<div class="les"><h4><span class="ln">${esc(L.nr)}</span>${esc(L.titel)}</h4><div class="qa">${L.qa.map(([q,a])=>`<details class="qc"><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div></div>`; }
 function lesHTML(id){ const L=LES[id]; if(!L) return ""; return `<div class="les"><h4><span class="ln">${esc(L.nr)}</span>${esc(L.titel)}</h4>${L.html}</div>`; }
 function lesAll(key){ const h=H.find(x=>"L:"+x.nr===key); const ids=Object.keys(LES).filter(k=>LES[k].h===h.nr);
-  return `<section class="card" id="excard"><div class="exhead"><span class="badge u">Leerstof</span><button class="btn ghost small" data-sel="">Terug naar mijn oefening</button></div>
-    <h2 class="extitle">Hoofdstuk ${h.nr}: ${esc(h.titel)}</h2><p class="muted">${esc(h.intro)}</p><div style="margin-top:12px">${ids.map(lesHTML).join("")}</div></section>`; }
+  return `<section class="card" id="excard"><div class="exhead"><span class="badge u">Spiekbriefje</span><button class="btn ghost small" data-sel="">Terug naar mijn oefening</button></div>
+    <h2 class="extitle">Hoofdstuk ${h.nr}: ${esc(h.titel)}</h2><p class="muted">${esc(h.intro)}</p><div style="margin-top:12px">${ids.map(qaHTML).join("")}</div></section>`; }
 function exCard(e){
   const s=X(e.id), k=kk(e), nm=fileName(e), v=variantOf(S.name, e.id), VV=(e.v&&e.v[v])||{};
   const sub = str => String(str).replace(/\{(\w+)\}/g,(m,key)=> VV[key]!==undefined? esc(VV[key]) : m);
   const extra = (e.extra||[]).map(([l,f])=>`<a class="btn ghost small" href="opgaven/${f.replace("{v}",v)}" download>${esc(l)}</a>`).join("");
   const modes = {
-    uitleg:`<b>Uitleg-oefening.</b> Lees eerst de leerstof hieronder. Bij elke opdracht staat <b>hoe</b> je het doet. Na het opladen zie je wat juist is en krijg je tips. Indienen kan vanaf ${PAS}/10 of na ${MAXPOGING} pogingen.`,
-    oefen:`<b>Oefen-oefening.</b> Nu doe je het zelf, zonder stappen. Weet je het niet meer? Open de leerstof. Na het opladen krijg je feedback en mag je verbeteren. Indienen kan vanaf ${PAS}/10 of na ${MAXPOGING} pogingen.`,
-    test:`<b>Test.</b> Hier toon je wat je geleerd hebt. Je mag je bestand <b>${TESTPOGING} keer</b> opladen en je ziet enkel je score, niet wat er fout is. Pas na het indienen zie je de feedback.` };
-  const lesBlock = e.soort==="uitleg"? `<div class="sec"><h3>0 · Leerstof: lees dit eerst</h3>${e.les.map(lesHTML).join("")}</div>`
-                 : e.soort==="oefen"? `<details class="help" style="margin-top:12px"><summary>📖 Leerstof herhalen</summary><div style="margin-top:10px">${e.les.map(lesHTML).join("")}</div></details>` : "";
-  const taken = e.opdracht.map(o=>`<li>${sub(o.t)}${e.soort==="uitleg" && o.hoe? `<div class="hoe"><b>Zo doe je het:</b> ${sub(o.hoe)}</div>` : ""}</li>`).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
+    uitleg:`<b>Ontdekken.</b> Los het probleem op in Excel, stap voor stap. Vast? Klik op <b>💡 Hint</b>. Nog altijd vast? <b>👀 Toon hoe</b>.`,
+    oefen:`<b>Oefenen.</b> Hetzelfde soort probleem, nu zonder voorbeeld. Vast? Vraag een hint of kijk in je spiekbriefje. Na het opladen zie je wat nog fout is.`,
+    test:`<b>Test.</b> Toon wat je kan: geen hints. Je mag <b>${TESTPOGING} keer</b> opladen en ziet enkel je score.` };
+  const opts = q => Array.isArray(q.o)? q.o : (String(q.o).startsWith("$v:")? VV[q.o.slice(3)]||[] : []);
+  const juist = q => typeof q.j==="string" && q.j.startsWith("$v:")? VV[q.j.slice(3)] : q.j;
+  const qz = s.qz||{};
+  const taken = e.opdracht.map((o,i)=>{
+    const q=o.quiz, done=qz[i];
+    const quiz = q && e.soort!=="test"? `<div class="quiz${done? " ok" : ""}"><p>🤔 ${sub(q.v)}</p><div class="qo">${opts(q).map((x,k)=>`<button class="qb${done && k===juist(q)? " right" : ""}" data-q="${i}" data-a="${k}" ${done? "disabled" : ""}>${esc(x)}</button>`).join("")}</div><p class="qok" ${done? "" : "hidden"}>✅ ${sub(q.ok)}</p><p class="qno" hidden>Nog niet. Kijk nog eens goed in Excel.</p></div>` : "";
+    const qas = (o.les||[]).flatMap(id=>(LES[id]&&LES[id].qa)||[]);
+    const help = e.soort==="test"? "" : `${o.tip? `<details class="hint"><summary>💡 Hint</summary><p>${sub(o.tip)}</p></details>` : ""}${e.soort==="uitleg" && o.hoe? `<details class="hint how"><summary>👀 Toon hoe</summary><p>${sub(o.hoe)}</p></details>` : ""}${qas.length? `<details class="hint spk"><summary>📖 Spiekbriefje</summary><div class="qa">${qas.map(([q,a])=>`<details class="qc"><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div></details>` : ""}`;
+    return `<li>${o.p? `<p class="dp">${sub(o.p)}</p>` : ""}<div class="mtx">${sub(o.t)}</div>${help? `<div class="hints">${help}</div>` : ""}${quiz}</li>`; }).concat([`<li>Sla op met <b>Ctrl + S</b>.</li>`]);
   const nst = e.soort==="test"? 4 : 5;
   return `<section class="card ex" id="excard">
     <div class="exhead"><span class="badge ${k}">${label(e)}</span><span class="muted small">Hoofdstuk ${e.h}: ${esc(H.find(h=>h.nr===e.h).titel)}</span></div>
     <h2 class="extitle">${esc(e.titel)}</h2>
     ${isDone(s)? `<p class="tag" style="justify-self:start;margin-bottom:8px">${s.elders? "op een andere computer ingediend" : "ingediend ✓"}</p>` : ""}
     <div class="mode ${k}">${modes[e.soort]}</div>
-    ${lesBlock}
-    <div class="sec"><h3>1 · Jouw opgave</h3>
-      <p class="small">${sub(e.situatie)} Jouw cijfers zijn anders dan die van je klasgenoten: werk altijd in <b>je eigen</b> bestand.</p>
+    <div class="sec"><h3>1 · Het probleem</h3>
+      <p class="probleem">${sub(e.situatie)}</p>
       <div class="dlbox"><div class="row"><a class="btn" id="b-dl" href="opgaven/${e.id}-v${v}.xlsx" download="Opgave_${e.id}.xlsx">Download mijn opgave</a>${extra}</div>
-      <p class="small">Bewaar als <code>${esc(nm)}</code> in je map <b>Excel › Leercursus</b>. Zie je een gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
-    <div class="sec"><h3>2 · Opdracht in Excel</h3><ol class="olist">${taken.join("")}</ol></div>
+      <p class="small">Bewaar als <code>${esc(nm)}</code> in <b>Excel › Leercursus</b>. Gele balk? Klik op <b>Bewerken inschakelen</b>.</p></div></div>
+    <div class="sec"><h3>2 · Los het op in Excel</h3><ol class="olist">${taken.join("")}</ol></div>
     <div class="sec"><h3>3 · Laad je bestand op${e.soort==="test"? "" : " en lees de feedback"}</h3>
       <p class="small">${e.soort==="test"? `Sla op (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies je bestand. Je mag <b>${TESTPOGING} keer</b> opladen. Je beste score telt.` : `Sla op (<kbd>Ctrl</kbd> + <kbd>S</kbd>) en kies je bestand hieronder. De site kijkt je echte bestand na. Verbeter en laad opnieuw op zo vaak je wil.`}</p>
       ${isDone(s) || (e.soort==="test" && (s.tries||0)>=TESTPOGING)? "" : `<label class="drop" id="drop"><span class="btn small ghost">Kies je bestand…</span><span class="muted">of sleep het hierheen</span><input type="file" id="up" accept=".xlsx" hidden></label>`}
@@ -360,7 +394,7 @@ function resHTML(e){
 const progCode = n => `VG-${n}-${progCheck(S.name, n)}`;
 function loginCard(){
   return `<section class="card"><h2 style="font-size:1.45rem;font-weight:600">Start de leercursus</h2>
-    <p class="muted" style="margin-top:6px">In deze cursus leer je Excel van nul. Elk hoofdstuk start met <b>uitleg</b>, daarna <b>oefen</b> je en tot slot maak je een <b>test</b>. Typ je naam zoals je leerkracht die kent: je opgaven en resultaatcodes horen bij die naam.</p>
+    <p class="muted" style="margin-top:6px">Je leert Excel door problemen op te lossen. Per hoofdstuk: eerst <b>ontdekken</b>, dan <b>oefenen</b>, dan een <b>test</b>.</p>
     <form id="f-in" class="login" novalidate style="grid-template-columns:1.4fr .6fr auto">
       <label class="f">Voornaam en achternaam<input class="txt" id="in-name" autocomplete="name" value="${esc(S.name)}" placeholder="bv. Lotte Peeters"></label>
       <label class="f">Klas<input class="txt" id="in-klas" value="${esc(S.klas)}" placeholder="bv. 325"></label>
@@ -390,6 +424,10 @@ function bindMain(sel){
     drop.addEventListener("dragover", ev=>{ ev.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", ()=>drop.classList.remove("over"));
     drop.addEventListener("drop", ev=>{ ev.preventDefault(); drop.classList.remove("over"); const f=ev.dataTransfer.files[0]; if(f) upload(e, f); }); }
+  app.querySelectorAll(".qb").forEach(b=>b.addEventListener("click", ()=>{ const i=+b.dataset.q, a=+b.dataset.a, o=e.opdracht[i].quiz, VV=(e.v&&e.v[variantOf(S.name,e.id)])||{};
+    const j = typeof o.j==="string"? VV[o.j.slice(3)] : o.j, box=b.closest(".quiz");
+    if(a===j){ s.qz=s.qz||{}; s.qz[i]=true; save(); b.classList.add("right"); box.classList.add("ok"); box.querySelectorAll(".qb").forEach(x=>x.disabled=true); box.querySelector(".qok").hidden=false; box.querySelector(".qno").hidden=true; }
+    else { b.classList.add("wrong"); b.disabled=true; box.querySelector(".qno").hidden=false; } }));
   const ta=$("#uitleg");
   if(ta){ const wc=()=>{ const n=ta.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=`${n} woorden${n<12? " · nog minstens "+(12-n) : " ✓"}`; };
     wc(); ta.addEventListener("keydown", ev=>{ if(ev.key.length===1 || ev.key==="Backspace") s.keys=(s.keys||0)+1; });
